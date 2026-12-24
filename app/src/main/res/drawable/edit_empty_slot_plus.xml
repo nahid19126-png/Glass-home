@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Circled plus shown inside an empty slot -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:pathData="M20,3 A17,17 0 1,1 19.99,3 Z"
+        android:strokeColor="@color/edit_empty_slot_plus"
+        android:strokeWidth="2"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M20,11 L20,29 M11,20 L29,20"
+        android:strokeColor="@color/edit_empty_slot_plus"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
+</vector>

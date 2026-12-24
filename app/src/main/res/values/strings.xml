@@ -1,0 +1,826 @@
+<resources>
+    <string name="app_name">Glass Home</string>
+
+    <!-- Launcher Home -->
+    <string name="search_apps_hint">Search apps…</string>
+    <string name="control_panel_chip">Control Panel</string>
+    <string name="launcher_settings_chip">Settings</string>
+    <string name="app_drawer_title">All Apps</string>
+    <string name="empty_home_hint">Long-press any app in the drawer to pin it here, or swipe up for all apps.</string>
+    <string name="home_page_indicator">%1$d / %2$d</string>
+    <string name="open_app_drawer_cd">Open App Drawer</string>
+    <string name="open_control_panel_cd">Open Control Panel</string>
+    <string name="open_launcher_settings_cd">Open Launcher Settings</string>
+    <string name="open_recents_cd">Open Recent Apps</string>
+    <string name="recents_pill_btn">Recents</string>
+    <string name="edge_handle_cd">Pull Control Panel</string>
+
+    <!-- Control Panel -->
+    <string name="cp_not_playing">Not playing</string>
+    <string name="cp_playing_audio">Media playing</string>
+    <string name="cp_media_output">Media</string>
+    <string name="cp_wifi">Wi-Fi</string>
+    <string name="cp_bluetooth">Bluetooth</string>
+    <string name="cp_airplane">Airplane</string>
+    <string name="cp_mobile_data">Mobile Data</string>
+    <string name="cp_flashlight">Flashlight</string>
+    <string name="cp_dnd">Do Not Disturb</string>
+    <string name="cp_auto_rotate">Auto-Rotate</string>
+    <string name="cp_hotspot">Hotspot</string>
+    <string name="cp_hotspot_sub">Tap to share</string>
+    <string name="cp_alarm">Clock</string>
+    <string name="cp_camera">Camera</string>
+    <string name="cp_calculator">Calculator</string>
+    <string name="cp_battery">Battery</string>
+    <string name="cp_location">Location</string>
+    <string name="cp_timeout">Display</string>
+    <string name="cp_sound_panel">Sound</string>
+    <string name="cp_network_settings">Network</string>
+    <string name="cp_calls">Calls</string>
+    <string name="cp_messages">Messages</string>
+    <string name="cp_settings">Launcher</string>
+    <string name="cp_brightness_cd">Screen Brightness</string>
+    <string name="cp_volume_cd">Media Volume</string>
+    <string name="cp_edit_panel_cd">Customize Control Panel</string>
+    <string name="cp_close_cd">Close Control Panel</string>
+    <string name="cp_prev_cd">Previous track</string>
+    <string name="cp_play_pause_cd">Play or pause</string>
+    <string name="cp_output_cd">Media output</string>
+    <string name="cp_next_cd">Next track</string>
+    <string name="cp_write_settings_prompt">Allow Modify System Settings to adjust global screen brightness and auto-rotate.</string>
+    <string name="cp_dnd_permission_prompt">Allow Do Not Disturb access to toggle focus mode directly.</string>
+    <string name="cp_grant_access">Allow</string>
+    <string name="cp_torch_unavailable">Camera flash unavailable on this device</string>
+    <string name="cp_on">On</string>
+    <string name="cp_off">Off</string>
+
+    <!-- App Customizer Sheet -->
+    <string name="app_options_title">Customize Icon</string>
+    <string name="action_launch_app">Open App</string>
+    <string name="action_pin_home">Pin to Home</string>
+    <string name="action_unpin_home">Remove from Home</string>
+    <string name="action_pin_dock">Pin to Dock</string>
+    <string name="action_unpin_dock">Remove from Dock</string>
+    <string name="action_app_info">App Info</string>
+    <string name="per_app_style_label">Liquid Glass Style</string>
+    <string name="per_app_tint_label">Rim Glow Tint</string>
+    <string name="per_app_scale_label">Inner Icon Scale</string>
+    <string name="style_use_global">Use Global</string>
+    <string name="style_black_3d">Black 3D</string>
+    <string name="style_frosted_squircle">Frosted Squircle</string>
+    <string name="style_crystal_bubble">Crystal Bubble</string>
+    <string name="style_neon_prism">Neon Prism</string>
+    <string name="style_pure_clear">Pure Clear</string>
+    <string name="style_adaptive_tinted">Adaptive Tint</string>
+    <string name="reset_app_style">Reset App Icon Style</string>
+
+    <!-- Launcher Settings -->
+    <string name="launcher_settings_title">Settings</string>
+    <string name="settings_profile_title">Glass Home</string>
+    <string name="settings_profile_sub_active">Liquid Glass Launcher  •  Default Home Active</string>
+    <string name="settings_profile_sub_inactive">Liquid Glass Launcher  •  Tap to Set Default</string>
+    <string name="settings_cat_wifi">Wi-Fi &amp; Network</string>
+    <string name="settings_cat_mobile_data">Mobile Data &amp; SIM</string>
+    <string name="settings_cat_bluetooth">Bluetooth</string>
+    <string name="settings_cat_other_connections">Other Connections</string>
+    <string name="settings_cat_icon_engine">Liquid Glass Icon Engine</string>
+    <string name="settings_cat_grid_dock">Home Grid &amp; Dock</string>
+    <string name="settings_cat_wallpaper_blur">Wallpapers &amp; Depth</string>
+    <string name="settings_cat_popup_split">Popup &amp; Split Window</string>
+    <string name="settings_cat_control_panel">Control Panel &amp; Tiles</string>
+    <string name="settings_cat_about_reset">About &amp; Reset</string>
+    <string name="settings_backdrop_blur">Backdrop &amp; Panel Blur</string>
+    <string name="settings_about_engine_title">Glass Home Engine</string>
+    <string name="settings_about_version">Version 1.0  •  Liquid Glass 3D Renderer</string>
+    <string name="settings_about_permissions">Built-in Floating Popup &amp; Control Panel (no overlay permission needed)</string>
+    <string name="settings_connectivity_unavailable">System settings screen unavailable on this device</string>
+    <string name="settings_default_launcher_title">Default Home App</string>
+    <string name="settings_default_launcher_active">Glass Home is your active Home Launcher</string>
+    <string name="settings_default_launcher_inactive">Set Glass Home as your default Home Launcher</string>
+    <string name="settings_choose_default">Set Default</string>
+    <string name="settings_section_grid">Home Grid &amp; Dock</string>
+    <string name="settings_grid_columns">Grid Columns</string>
+    <string name="settings_grid_rows">Grid Rows</string>
+    <string name="settings_show_dock">Show Liquid Glass Dock</string>
+    <string name="settings_show_labels">Show App Labels</string>
+    <string name="settings_icon_size">Icon Size</string>
+    <string name="settings_section_icon_engine">Liquid Glass Icon Engine</string>
+    <string name="settings_global_icon_style">Global Icon Style</string>
+    <string name="settings_icon_glow">Rim Glow Intensity</string>
+    <string name="settings_icon_specular">Specular Gloss</string>
+    <string name="settings_clear_per_app">Clear Per-App Overrides (%1$d)</string>
+    <string name="settings_section_wallpaper">Wallpapers &amp; Blur</string>
+    <string name="settings_pick_wallpaper_photo">Pick Photo</string>
+    <string name="settings_apply_system_wallpaper">Apply to System</string>
+    <string name="settings_use_system_wallpaper">Use System Wallpaper</string>
+    <string name="settings_wallpaper_applied">Wallpaper updated</string>
+    <string name="settings_section_gestures">Gestures &amp; Triggers</string>
+    <string name="settings_swipe_down">Swipe Down Action</string>
+    <string name="settings_double_tap">Double-Tap Home Action</string>
+    <string name="settings_edge_handle">Right-Edge Pull Handle</string>
+    <string name="settings_open_cp_settings">Control Panel &amp; Tiles</string>
+    <string name="settings_open_cp_settings_sub">Customize tiles, glass opacity, tint, and vertical sliders</string>
+    <string name="settings_reset_all">Reset Launcher to Defaults</string>
+    <string name="settings_reset_confirm_title">Reset all settings?</string>
+    <string name="settings_reset_confirm_msg">This restores default grid layout, Liquid Glass styles, Control Panel tiles, and wallpaper preferences.</string>
+    <string name="settings_defaults_restored">Launcher defaults restored</string>
+    <string name="settings_search_hint">Search settings…</string>
+    <string name="settings_search_empty">No matching settings found.</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+
+    <!-- Gesture Options -->
+    <string name="gesture_control_panel">Liquid Glass Control Panel</string>
+    <string name="gesture_recent_apps">Recent Apps</string>
+    <string name="gesture_app_search">App Search</string>
+    <string name="gesture_notifications">System Notifications</string>
+    <string name="gesture_flashlight">Toggle Flashlight</string>
+    <string name="gesture_settings">Launcher Settings</string>
+    <string name="gesture_none">None</string>
+
+    <!-- Control Panel Settings -->
+    <string name="control_panel_settings_title">Control Panel Settings</string>
+    <string name="cp_settings_glass_section">Liquid Glass Surface</string>
+    <string name="cp_settings_opacity">Glass Opacity</string>
+    <string name="cp_settings_glow">Rim Glow Intensity</string>
+    <string name="cp_settings_blur">Backdrop Blur</string>
+    <string name="cp_settings_tint">Glass Tint</string>
+    <string name="cp_settings_sliders_section">Vertical Sliders</string>
+    <string name="cp_settings_slider_style">Slider Fill Style</string>
+    <string name="cp_settings_show_ticks">Graduated Tick Indicators</string>
+    <string name="cp_settings_show_readout">Numeric Pill Readout</string>
+    <string name="cp_settings_tiles_section">Quick Tiles Order &amp; Visibility</string>
+    <string name="cp_settings_tiles_hint">Use switches to toggle tiles and arrows or drag handles to reorder</string>
+    <string name="slider_style_luminous">Luminous White</string>
+    <string name="slider_style_tinted">Tinted Glass</string>
+    <string name="slider_style_smoked">Smoked Minimal</string>
+
+    <!-- Wallpaper Presets & 3-Layer Depth Studio -->
+    <string name="wp_aurora_prism">Midnight Mountain</string>
+    <string name="wp_sunset_bokeh">Architectural Light</string>
+    <string name="wp_cobalt_wave">Aurora Glass Mist</string>
+    <string name="wp_obsidian_nebula">Cosmic Horizon</string>
+    <string name="wp_system_live">System Wallpaper</string>
+    <string name="settings_wallpaper_parallax">Depth Effect</string>
+    <string name="settings_wallpaper_parallax_sub">3-layer parallax motion across background and foreground subject</string>
+    <string name="settings_clock_subject_depth">Clock Subject Depth</string>
+    <string name="settings_clock_subject_depth_sub">Foreground subject crest overlaps the lower clock edge</string>
+    <string name="settings_parallax_intensity">Parallax Intensity</string>
+
+    <!-- AI Wallpaper Generator -->
+    <string name="ai_wp_title">AI Wallpaper Generator</string>
+    <string name="ai_wp_subtitle">Generate custom 3-layer depth wallpapers powered by Gemini</string>
+    <string name="ai_wp_prompt_hint">Describe a scene (e.g. snowy obsidian peaks under aurora sky)…</string>
+    <string name="ai_wp_style_minimalist">Minimalist</string>
+    <string name="ai_wp_style_nature">Nature</string>
+    <string name="ai_wp_style_cosmic">Cosmic</string>
+    <string name="ai_wp_style_abstract">Abstract</string>
+    <string name="ai_wp_style_dark_luxury">Dark Luxury</string>
+    <string name="ai_wp_style_moody_art">Moody Art</string>
+    <string name="ai_wp_generate_btn">Generate Wallpaper</string>
+    <string name="ai_wp_generating">Generating depth wallpaper…</string>
+    <string name="ai_wp_prompt_required">Enter a prompt or pick a style to generate</string>
+    <string name="ai_wp_set_active">Set Active Depth Wallpaper</string>
+    <string name="ai_wp_save_preset">Save to History</string>
+    <string name="ai_wp_saved_toast">Saved to Wallpaper History</string>
+    <string name="ai_wp_history_title">Saved AI Depth Wallpapers</string>
+    <string name="ai_wp_history_empty">Generated wallpapers saved to history appear here.</string>
+    <string name="ai_wp_delete_cd">Delete saved wallpaper</string>
+    <string name="ai_wp_curated_presets">Curated Depth Presets</string>
+
+    <!-- Home Long-press Menu -->
+    <string name="home_menu_title">Home Screen</string>
+    <string name="home_menu_wallpaper">Wallpapers &amp; Backdrop</string>
+    <string name="home_menu_cp_settings">Control Panel Settings</string>
+    <string name="home_menu_launcher_settings">Launcher Settings</string>
+    <string name="home_menu_open_cp">Open Control Panel</string>
+    <string name="home_menu_recents">Recent Apps</string>
+
+    <!-- Popup & Split Window Pipeline -->
+    <string name="action_open_popup">Open in Popup</string>
+    <string name="action_open_split">Open in Split</string>
+    <string name="launch_mode_fullscreen">Fullscreen</string>
+    <string name="launch_mode_popup">Popup Window</string>
+    <string name="launch_mode_split">Split / Dual</string>
+
+    <string name="popup_size_compact">Compact</string>
+    <string name="popup_size_medium">Medium</string>
+    <string name="popup_size_tall">Tall</string>
+
+    <string name="popup_anchor_center">Center</string>
+    <string name="popup_anchor_top_right">Top Right</string>
+    <string name="popup_anchor_top_left">Top Left</string>
+    <string name="popup_anchor_bottom_right">Bottom Right</string>
+    <string name="popup_anchor_bottom_left">Bottom Left</string>
+
+    <string name="heavy_guard_auto_warn">Auto-Warn Heavy Games</string>
+    <string name="heavy_guard_always_ask">Always Ask Before Popup</string>
+    <string name="heavy_guard_force_allow">Force Allow Popup</string>
+
+    <string name="popup_fallback_split_then_quick">Split Screen, then Quick-View</string>
+    <string name="popup_fallback_quick_view">In-Launcher Quick-View</string>
+    <string name="popup_fallback_fullscreen">Launch Fullscreen Directly</string>
+
+    <string name="per_app_popup_label">Popup &amp; Launch Behavior</string>
+    <string name="per_app_popup_auto">Auto</string>
+    <string name="per_app_popup_fullscreen">Always Fullscreen</string>
+    <string name="per_app_popup_force">Force Popup</string>
+    <string name="per_app_popup_split">Force Split</string>
+    <string name="per_app_mark_heavy">Treat as Heavy / High-GPU App</string>
+
+    <!-- Heavy-Game Warning Prompt -->
+    <string name="heavy_warning_title">High-GPU Performance Guard</string>
+    <string name="heavy_warning_body">High-graphics 3D games and heavy apps can stutter, drop FPS, or fail to resize inside a popup window. Launching fullscreen gives full GPU frame pacing.</string>
+    <string name="heavy_warning_reason_fmt">Detected: %1$s</string>
+    <string name="heavy_warning_remember">Remember choice for this app</string>
+    <string name="heavy_warning_btn_fullscreen">Launch Fullscreen (Best Performance)</string>
+    <string name="heavy_warning_btn_force_popup">Force Popup Anyway</string>
+    <string name="heavy_warning_btn_split">Open in Split</string>
+
+    <!-- In-Launcher Popup Quick-View Container -->
+    <string name="quickview_badge_os_restricted">OEM Restricted Freeform • Quick-View</string>
+    <string name="quickview_badge_unresizable">App Unresizable • Quick-View</string>
+    <string name="quickview_badge_ready">Popup Quick-View Controls</string>
+    <string name="quickview_desc">Your device OEM or this app restricts external freeform popups from third-party launchers. Use the controls below to launch cleanly or adjust per-app rules.</string>
+    <string name="quickview_btn_fullscreen">Open Fullscreen</string>
+    <string name="quickview_btn_split">Try Split</string>
+    <string name="quickview_btn_freeform">Try OS Popup</string>
+    <string name="quickview_size_cd">Cycle Popup Size</string>
+    <string name="quickview_close_cd">Close Quick-View</string>
+    <string name="popup_toast_os_freeform">Opening %1$s in OS popup bounds</string>
+    <string name="popup_toast_split">Opening %1$s in split / adjacent view</string>
+    <string name="popup_toast_fullscreen_perf">Launched %1$s fullscreen for best performance</string>
+    <string name="popup_toast_launch_failed">Unable to open %1$s</string>
+
+    <!-- Launcher Settings: Popup & Window Behavior -->
+    <string name="settings_section_popup">Popup &amp; Window Behavior</string>
+    <string name="settings_default_launch_mode">Default App Launch Mode</string>
+    <string name="settings_popup_size_preset">Default Popup Size</string>
+    <string name="settings_popup_anchor_corner">Default Popup Anchor</string>
+    <string name="settings_heavy_guard_mode">Heavy-Game Lag Protection</string>
+    <string name="settings_popup_fallback_policy">OEM Freeform Fallback</string>
+    <string name="settings_manage_popup_exceptions">Manage Per-App Exceptions (%1$d)</string>
+    <string name="settings_popup_exceptions_title">Popup &amp; Heavy-App Exceptions</string>
+    <string name="settings_popup_exceptions_empty">No custom per-app popup rules or heavy-app overrides configured yet. Long-press any app icon to customize.</string>
+    <string name="settings_clear_popup_exceptions">Clear All Rules</string>
+    <string name="action_launch_normal">Launch Normal</string>
+    <string name="action_customize_style">Style</string>
+    <string name="quick_menu_pin_home">Home +</string>
+    <string name="quick_menu_unpin_home">Home -</string>
+    <string name="quick_menu_pin_dock">Dock +</string>
+    <string name="quick_menu_unpin_dock">Dock -</string>
+    <string name="quick_menu_heavy_badge">Heavy GPU</string>
+    <string name="launch_mode_normal_chip">Normal</string>
+    <string name="launch_mode_popup_chip">Popup</string>
+    <string name="launch_mode_split_chip">Split</string>
+    <string name="settings_default_launch_mode_sub">Choose how apps open on tap (long-press any icon for Open in Popup)</string>
+    <string name="popup_toast_opening_popup">Opening %1$s in Popup mode</string>
+    <string name="settings_launch_mode_updated">Default launch mode: %1$s</string>
+
+    <!-- In-Launcher Mini-Apps & Tools -->
+    <string name="mini_app_browser">Mini Browser</string>
+    <string name="mini_app_calculator">Glass Calc</string>
+    <string name="mini_app_notes">Quick Notes</string>
+    <string name="mini_app_music">Music Deck</string>
+    <string name="mini_app_files">File Viewer</string>
+    <string name="mini_browser_url_hint">Enter URL or search…</string>
+    <string name="mini_browser_go">Go</string>
+    <string name="mini_browser_recovery_title">WebView Safe Mode</string>
+    <string name="mini_browser_recovery_body">The browser renderer restarted to protect Glass Home from a graphics driver fault. Reload in safe mode or open externally.</string>
+    <string name="mini_browser_retry_safe">Reload Page</string>
+    <string name="mini_browser_start_page">Glass Start Page</string>
+    <string name="mini_browser_open_external">Open in Browser</string>
+    <string name="mini_notes_title_hint">Note title…</string>
+    <string name="mini_notes_body_hint">Write a quick note right inside your floating glass window or split pane…</string>
+    <string name="mini_notes_copied">Note copied to clipboard</string>
+    <string name="mini_notes_cleared">Note cleared</string>
+    <string name="mini_music_subtitle">In-Launcher Audio &amp; Media Deck</string>
+    <string name="mini_files_storage_fmt">%1$s free of %2$s</string>
+
+    <!-- Real Floating Popup Window -->
+    <string name="floating_popup_badge">Floating Window</string>
+    <string name="floating_popup_minimize_cd">Minimize to floating bubble</string>
+    <string name="floating_popup_resize_cd">Cycle window size or expand</string>
+    <string name="floating_popup_split_cd">Open in Split View</string>
+    <string name="floating_popup_bubble_cd">Restore floating window</string>
+    <string name="floating_popup_drag_resize_cd">Drag corner to resize</string>
+
+    <!-- Real In-Launcher Split Workspace -->
+    <string name="split_workspace_title">Split Workspace</string>
+    <string name="split_workspace_exit">Exit Split</string>
+    <string name="split_workspace_popout_cd">Pop out to Floating Window</string>
+    <string name="split_workspace_switch_tool">Switch Tool</string>
+    <string name="split_workspace_toast">Opened %1$s in Split Workspace</string>
+
+    <!-- Honest External Native App Handling -->
+    <string name="external_split_title">Floating &amp; Multi-Window Options</string>
+    <string name="external_split_toast">External app requires OS Split-Screen or Freeform permission</string>
+    <string name="external_split_body">Android/OEM policies restrict third-party launchers from embedding external native apps (%1$s) directly inside custom views.\n\nWhen OS Freeform is unavailable, allow "Display over other apps" if your device supports OS Freeform, use Android OS Split-Screen, or launch fullscreen.</string>
+    <string name="external_btn_os_split">Try OS Split / App Info</string>
+    <string name="external_btn_mini_browser">Open Web in Mini Browser</string>
+    <string name="external_btn_fullscreen">Launch Fullscreen</string>
+    <string name="external_btn_overlay_permission">Allow "Display over other apps"</string>
+    <string name="external_overlay_granted_status">Overlay permission granted • OS Freeform: %1$s • Resizable: %2$s</string>
+    <string name="external_overlay_missing_status">Overlay permission off • Grant "Display over other apps" for OS Freeform when supported, or use Split / Web Popup</string>
+    <string name="external_overlay_settings_unavailable">Display over other apps settings unavailable — opening App Info</string>
+    <string name="popup_toast_opening_companion">Opening %1$s floating window (in-launcher web view)</string>
+    <string name="settings_popup_overlay_permission">Display over other apps</string>
+    <string name="settings_popup_overlay_granted">Granted</string>
+    <string name="settings_popup_overlay_missing">Allow Overlay</string>
+    <string name="external_os_split_hint">External app requires OS Split-Screen — select Split screen in Android Recent Apps</string>
+
+    <!-- Dedicated Launcher Settings App & New Mini-Apps -->
+    <string name="app_chrome">Chrome</string>
+    <string name="launcher_settings_app_label">Launcher Settings</string>
+    <string name="mini_app_dialer">Mini Dialer</string>
+    <string name="mini_app_flashlight">Flashlight</string>
+    <string name="mini_app_camera">Mini Camera</string>
+
+    <!-- Control Panel Tile Editor -->
+    <string name="tile_editor_title">Edit</string>
+    <string name="tile_editor_reset">RESET</string>
+    <string name="tile_editor_active_header">Active tiles</string>
+    <string name="tile_editor_add_header">Hold and drag to add tiles</string>
+    <string name="tile_editor_reset_toast">Control Panel tiles reset to defaults</string>
+    <string name="tile_editor_back_cd">Back</string>
+    <string name="cp_tile_qr_scanner">QR code scanner</string>
+    <string name="cp_tile_battery_saver">Battery Saver</string>
+    <string name="cp_tile_cast">Cast</string>
+    <string name="cp_tile_dark_theme">Dark theme</string>
+    <string name="cp_tile_data_saver">Data Saver</string>
+    <string name="cp_tile_storage">Storage</string>
+
+    <!-- Mini Dialer, Flashlight & Mini Camera -->
+    <string name="dialer_enter_number">Enter number…</string>
+    <string name="dialer_call">Call</string>
+    <string name="dialer_clear">Clear</string>
+    <string name="flashlight_status_on">Torch Active</string>
+    <string name="flashlight_status_off">Torch Off</string>
+    <string name="flashlight_screen_light">Screen Light</string>
+    <string name="flashlight_sos">SOS Strobe</string>
+    <string name="camera_enable_permission">Enable Camera Access</string>
+    <string name="camera_permission_rationale">Grant Camera permission to preview live camera feed inside the floating glass window.</string>
+    <string name="camera_open_system">Open System Camera</string>
+    <string name="camera_flip_cd">Switch Camera</string>
+    <string name="camera_capture_cd">Capture Snapshot</string>
+    <string name="camera_captured_toast">Snapshot captured in preview</string>
+
+    <!-- Ultra-Minimal Popup Handle, Action Menu & Fullscreen Drop -->
+    <string name="popup_drag_handle_cd">Drag popup window or hold at bottom for full screen</string>
+    <string name="popup_menu_cd">Popup Options</string>
+    <string name="popup_release_fullscreen">Release to get full screen</string>
+    <string name="popup_hold_fullscreen_hint">Hold at bottom for full screen…</string>
+    <string name="popup_menu_search_url">Search / Enter URL</string>
+    <string name="popup_menu_bookmarks">Bookmarks</string>
+    <string name="popup_menu_history">History</string>
+    <string name="popup_menu_refresh">Refresh</string>
+    <string name="popup_menu_back">Back</string>
+    <string name="popup_menu_forward">Forward</string>
+    <string name="popup_menu_split">Open in Split View</string>
+    <string name="popup_menu_restore_float">Restore Floating Window</string>
+    <string name="popup_menu_close">Close Window</string>
+    <string name="popup_menu_copy_note">Copy Note</string>
+    <string name="popup_menu_clear_note">Clear Note</string>
+    <string name="popup_menu_flip_camera">Flip Camera</string>
+    <string name="popup_menu_toggle_sos">Toggle SOS Strobe</string>
+    <string name="popup_menu_clear_dialer">Clear Number</string>
+    <string name="popup_menu_open_phone">Open System Phone</string>
+    <string name="popup_menu_copy_result">Copy Result</string>
+    <string name="popup_menu_clear_calc">Clear Calculation</string>
+    <string name="popup_menu_sound_output">Sound &amp; Media Output</string>
+    <string name="popup_menu_refresh_list">Refresh App List</string>
+    <string name="popup_menu_storage_settings">Storage Settings</string>
+    <string name="popup_history_empty">No pages visited yet in this window.</string>
+
+    <!-- Control Panel Edit Mode & Frosted Detail Popups -->
+    <string name="cp_panel_settings">Edit</string>
+    <string name="cp_edit_subtitle">Touch and hold to move buttons.</string>
+    <string name="cp_done">Done</string>
+    <string name="cp_add_control">Add</string>
+    <string name="cp_edit_tiles_btn">Edit</string>
+    <string name="cp_more_settings">More Settings</string>
+    <string name="cp_available_devices">Available Devices</string>
+    <string name="cp_module_media_player">Media Player</string>
+    <string name="cp_module_quick_matrix">Quick Actions Matrix</string>
+    <string name="cp_module_bottom_actions">Calls, Messages &amp; Settings</string>
+    <string name="cp_add_control_title">Edit</string>
+    <string name="cp_no_hidden_controls">All controls are currently visible in your panel.</string>
+    <string name="cp_reset_panel_layout">Reset</string>
+    <string name="cp_reset_panel_done">Control Panel layout restored</string>
+    <string name="cp_remove_control_cd">Remove control</string>
+    <string name="cp_rotate_slider_cd">Rotate slider between landscape and portrait</string>
+    <string name="cp_resize_control_cd">Drag corner to resize</string>
+    <string name="cp_allow_bluetooth">Allow Bluetooth</string>
+    <string name="cp_mute_media">Mute Media</string>
+    <string name="cp_unmute_media">Unmute Media</string>
+    <string name="cp_quick_share">Quick Share</string>
+    <string name="cp_sleep_timer">Sleep Timer</string>
+    <string name="cp_quick_controls_header">Quick Actions</string>
+    <string name="cp_bar_details_hint">Details</string>
+    <string name="cp_refresh_scan">Scan</string>
+    <string name="cp_wifi_saved_networks">Nearby &amp; Saved Networks</string>
+    <string name="cp_wifi_connect_prompt">Connected to %1$s</string>
+    <string name="cp_battery_mode_normal">Normal</string>
+    <string name="cp_battery_mode_normal_desc">Full Liquid Glass animations, parallax depth &amp; sensor tilt</string>
+    <string name="cp_battery_mode_saver">Battery Saver</string>
+    <string name="cp_battery_mode_saver_desc">Reduces background polling &amp; dims glow highlights</string>
+    <string name="cp_battery_mode_super">Super Battery Saver</string>
+    <string name="cp_battery_mode_super_desc">Pauses parallax sensors &amp; maximizes standby life</string>
+    <string name="cp_sleep_timer_desc">Screen turns off automatically after inactivity</string>
+    <string name="cp_sleep_applied_fmt">Display sleep set to %1$s</string>
+    <string name="cp_sleep_profile_fmt">Launcher profile set to %1$s (grant permission for system-wide apply)</string>
+    <string name="cp_hotspot_configure">Configure Hotspot Name &amp; Security</string>
+    <string name="cp_hotspot_ssid_hint">Hotspot Name (SSID)</string>
+    <string name="cp_hotspot_pass_hint">Password (8+ chars)</string>
+    <string name="cp_data_saver_row">Data Saver Mode</string>
+    <string name="cp_cast_nearby">Nearby Wireless Displays</string>
+    <string name="cp_save">Save</string>
+    <string name="fullscreen_app_back_cd">Back to Home</string>
+    <string name="fullscreen_app_close_cd">Close app</string>
+
+    <!-- Stealth Control Panel Bar & Settings -->
+    <string name="settings_cat_control_panel_bar">Control Panel Bar</string>
+    <string name="cp_bar_enabled">Enable Control Panel Bar</string>
+    <string name="cp_bar_enabled_desc">Swipe from this dedicated bar zone to open Control Panel without touching system bars</string>
+    <string name="cp_bar_placement">Placement</string>
+    <string name="cp_bar_place_top_right">Top-Right</string>
+    <string name="cp_bar_place_top_left">Top-Left</string>
+    <string name="cp_bar_place_top_full">Full Width</string>
+    <string name="cp_bar_place_bottom_home">Bottom / Home Area</string>
+    <string name="cp_bar_thickness">Thickness (Height)</string>
+    <string name="cp_bar_length">Length (Width)</string>
+    <string name="cp_bar_opacity">Opacity</string>
+    <string name="cp_bar_opacity_hint">At 0%, the bar becomes completely invisible while remaining active for swipe gestures.</string>
+    <string name="cp_bar_preview_title">Interactive Trigger Preview</string>
+    <string name="cp_bar_guide_active">Guide outline active while adjusting</string>
+    <string name="cp_bar_trigger_cd">Swipe Control Panel Bar to open Control Panel</string>
+
+    <!-- Recent Apps Viewing System & Settings -->
+    <string name="settings_cat_recent_apps">Recent Apps</string>
+    <string name="recents_settings_title">Arrange items in Recents</string>
+    <string name="recents_layout_vertically">Vertically</string>
+    <string name="recents_layout_horizontally">Horizontally</string>
+    <string name="recents_layout_stack">Stack</string>
+    <string name="recents_show_memory_status">Show memory status</string>
+    <string name="recents_blur_app_previews">Blur app previews</string>
+    <string name="recents_blur_app_previews_sub">Blur app previews in Recents</string>
+    <string name="recents_blur_all_active_sub">All app previews blurred in Recents</string>
+    <string name="recents_blur_custom_sub">%1$d apps blurred in Recents</string>
+    <string name="recents_blur_picker_title">Blur app previews</string>
+    <string name="recents_blur_all_option">Blur all app previews</string>
+    <string name="recents_preview_mode_header">Preview Mode</string>
+    <string name="recents_preview_mode_clear">Clear Snapshots</string>
+    <string name="recents_preview_mode_clear_sub">Show clear last-page previews across all apps</string>
+    <string name="recents_preview_mode_blurred">Blur All Snapshots</string>
+    <string name="recents_preview_mode_blurred_sub">Hide exact last-page content for every app in Recents</string>
+    <string name="recents_preview_mode_selective">Selective App Blur</string>
+    <string name="recents_preview_mode_selective_sub">Blur only selected sensitive apps (e.g. IMO, WhatsApp, Messenger)</string>
+    <string name="recents_select_blurred_apps">Selected apps to blur</string>
+    <string name="recents_select_blurred_apps_empty">Tap to choose apps for selective blurring</string>
+    <string name="recents_select_blurred_apps_summary">%1$d selected: %2$s</string>
+    <string name="recents_blur_selective_sub">Selective blur active (%1$d apps)</string>
+    <string name="recents_title">Recent Apps</string>
+    <string name="recents_memory_fmt">%1$s free of %2$s</string>
+    <string name="recents_empty_title">No recent apps</string>
+    <string name="recents_empty_sub">Apps you open appear here for quick switching.</string>
+    <string name="recents_clear_all_cd">Clear all recent apps</string>
+    <string name="recents_settings_cd">Arrange items in Recents</string>
+    <string name="recents_preview_hidden">Preview Blurred</string>
+    <string name="recents_badge_popup">Popup</string>
+    <string name="recents_badge_split">Split</string>
+    <string name="recents_badge_fullscreen">App</string>
+
+    <!-- Depth Lock Screen, Alpine Sun, Frosted Widgets & Virtual Fingerprint System -->
+    <string name="wp_alpine_sun">Alpine Crimson</string>
+    <string name="gesture_lock_screen">Open Depth Lock Screen</string>
+    <string name="lock_screen_shortcut">Lock Screen</string>
+    <string name="lock_notification_app">Photos</string>
+    <string name="lock_notification_title">Memories</string>
+    <string name="lock_notification_body">Snow trip highlights are ready.</string>
+    <string name="lock_notification_time">8m</string>
+    <string name="lock_flashlight_cd">Toggle Flashlight</string>
+    <string name="lock_camera_cd">Open Camera</string>
+    <string name="lock_fp_hold_hint">Hold sensor to unlock</string>
+    <string name="lock_fp_scanning_hint">Verifying identity…</string>
+    <string name="lock_fp_unlocked_hint">Unlocked</string>
+    <string name="lock_swipe_unlock">Swipe up or tap to unlock</string>
+
+    <!-- Fingerprint Animation Settings -->
+    <string name="settings_cat_fingerprint">Fingerprint Animation</string>
+    <string name="fp_settings_title">In-Display Fingerprint</string>
+    <string name="fp_enable_toggle">Enable In-Display Fingerprint</string>
+    <string name="fp_enable_toggle_sub">Show interactive touch-and-hold fingerprint scanner on Depth Lock Screen</string>
+    <string name="fp_lock_on_launch">Show Lock Screen on Launch</string>
+    <string name="fp_lock_on_launch_sub">Open Depth Lock Screen first when entering Glass Home</string>
+    <string name="fp_preset_section_title">Unlock Animation Style</string>
+    <string name="fp_preset_neon_title">Neon Pulse Glow</string>
+    <string name="fp_preset_neon_desc">Expanding cyan-blue sci-fi rings with glowing ridges</string>
+    <string name="fp_preset_ripple_title">Liquid Ripple Wave</string>
+    <string name="fp_preset_ripple_desc">Smooth glassmorphic water ripples &amp; specular distortion</string>
+    <string name="fp_preset_starlight_title">Starlight Particle Burst</string>
+    <string name="fp_preset_starlight_desc">Swirling luminous constellation bursting outward on unlock</string>
+    <string name="fp_preview_title">Interactive Test Pad</string>
+    <string name="fp_preview_hint">Touch and hold below to test the selected unlock animation</string>
+    <string name="fp_preview_unlocked">Unlock animation verified!</string>
+    <string name="fp_preview_lock_screen_btn">Preview Depth Lock Screen</string>
+
+    <!-- Frosted Liquid Glass Home Screen Widgets & Search -->
+    <string name="home_search_pill">Search</string>
+    <string name="home_weather_title">Weather</string>
+    <string name="home_clock_widget_title">Clock</string>
+    <string name="home_weather_pick_title">Weather Location</string>
+    <string name="home_lock_cd">Lock Screen</string>
+
+    <!-- Control Panel Lock/Status Options, Glass Tuning & Notification Center -->
+    <string name="cp_bar_open_on_lock_screen">Open Control Center on Lock Screen</string>
+    <string name="cp_bar_open_on_lock_screen_desc">Allow swiping Control Panel Bar above the Depth Lock Screen</string>
+    <string name="cp_bar_show_status_bar">Show Status Bar</string>
+    <string name="cp_bar_show_status_bar_desc">Display system time, signal &amp; battery status bar on Home</string>
+    <string name="cp_bar_lock_notifications">Show Notifications on Lock Screen</string>
+    <string name="cp_bar_lock_notifications_desc">Display frosted notification card on the Depth Lock Screen</string>
+    <string name="notif_style_section_title">Notification Style</string>
+    <string name="notif_style_stacked_glass">Stacked Glass</string>
+    <string name="notif_style_compact_pill">Compact Pill</string>
+
+    <string name="cp_tab_control_panel">Control Panel</string>
+    <string name="cp_tab_notifications">Notifications</string>
+    <string name="cp_glass_tuning_btn">Glass Style</string>
+    <string name="cp_glass_tuning_opacity">Opacity</string>
+    <string name="cp_glass_tuning_glow">Rim Glow</string>
+    <string name="cp_glass_tuning_blur">Backdrop Blur</string>
+
+    <string name="notif_center_title">Notification Center</string>
+    <string name="notif_center_close_cd">Close Notification Center</string>
+    <string name="notif_center_clear_all">Clear</string>
+    <string name="notif_center_focus_pill">Focus</string>
+    <string name="notif_center_focus_dnd_on">Do Not Disturb</string>
+    <string name="notif_center_permission_title">Enable System Notification Access</string>
+    <string name="notif_center_permission_desc">Tap to mirror live device app alerts inside Liquid Glass Notification Center.</string>
+    <string name="notif_center_permission_btn">Enable</string>
+    <string name="notif_center_empty_title">All caught up</string>
+    <string name="notif_center_empty_desc">No active alerts. Swipe right to return to Control Panel.</string>
+    <string name="notif_center_trend_label">MEM FREE</string>
+    <string name="notif_center_tagline">Either I win or I learn.</string>
+    <string name="notif_time_now">now</string>
+
+    <!-- Dynamic Island Overlay & Settings -->
+    <string name="settings_cat_dynamic_island">Dynamic Island</string>
+    <string name="di_pill_cd">Dynamic Island status capsule</string>
+    <string name="di_rec_short">REC</string>
+    <string name="di_album_art_cd">Album artwork</string>
+    <string name="di_zoom_step_cd">Cycle camera zoom level</string>
+    <string name="di_pause_resume_cd">Pause or resume</string>
+    <string name="di_stop_cd">Stop recording</string>
+    <string name="di_timer_prefix">Timer</string>
+    <string name="di_open_app_cta">Open App &gt;</string>
+    <string name="di_mic_toggle_cd">Mute or unmute microphone</string>
+    <string name="di_camera_toggle_cd">Toggle video camera</string>
+    <string name="di_timer_finished_fmt">%1$s completed</string>
+    <string name="di_recording_saved">Recording saved</string>
+    <string name="di_multi_event_fmt">%1$d of %2$d  •  Swipe or Tap to Switch</string>
+    <string name="di_alert_low_battery_sub">Tap below to enable Battery Saver</string>
+    <string name="di_alert_bt_sub">Connected audio accessory</string>
+    <string name="di_alert_dnd_sub">Focus notifications silenced</string>
+    <string name="di_alert_generic_sub">Quick system status &amp; controls</string>
+    <string name="di_focus_timer_default">Focus Timer</string>
+    <string name="di_video_record_title">Video Recording</string>
+    <string name="di_voice_record_title">Record 2</string>
+    <string name="di_hub_title">Dynamic Island Hub</string>
+    <string name="di_hub_sub">Quickly launch a timer or recording pill</string>
+    <string name="di_start_timer_short">5m Timer</string>
+    <string name="di_start_rec_short">Video Rec</string>
+    <string name="di_settings_enable">Enable Dynamic Island</string>
+    <string name="di_settings_enable_sub">Show fluid camera-cutout pill for music, alerts, timers &amp; recording</string>
+    <string name="di_settings_idle_pill">Show Idle Camera Capsule</string>
+    <string name="di_settings_idle_pill_sub">Keep a compact capsule around the front camera when idle on Home</string>
+    <string name="di_settings_alignment_title">Camera Cutout Alignment</string>
+    <string name="di_settings_offset_x">Horizontal Offset</string>
+    <string name="di_settings_offset_y">Vertical Offset</string>
+    <string name="di_settings_reset_offset">Center on Cutout</string>
+    <string name="di_settings_interaction_title">Expand Interaction</string>
+    <string name="di_settings_tap_expand">Tap to Expand</string>
+    <string name="di_settings_longpress_expand">Hold to Expand</string>
+    <string name="di_settings_triggers_title">Active Pill Triggers</string>
+    <string name="di_trigger_music">Music &amp; Audio Player</string>
+    <string name="di_trigger_connectivity">Bluetooth, Wi-Fi &amp; Hotspot</string>
+    <string name="di_trigger_torch_dnd">Flashlight &amp; Do Not Disturb</string>
+    <string name="di_trigger_battery">Low Battery &amp; Charging</string>
+    <string name="di_trigger_live_activities">Timers &amp; Camera Recording</string>
+    <string name="di_settings_live_launch_title">Live Activity Triggers</string>
+    <string name="di_test_timer_btn">Start 5:00 Focus Timer</string>
+    <string name="di_test_video_rec_btn">Video Recording Pill</string>
+    <string name="di_test_voice_rec_btn">Voice Recording (Record 2)</string>
+    <string name="di_test_music_btn">Music Player Pill</string>
+    <string name="di_test_low_battery_btn" formatted="false">Low Battery 20% Alert</string>
+    <string name="di_test_bluetooth_btn">Bluetooth Audio Alert</string>
+    <string name="di_test_launched_toast">Dynamic Island updated at the top cutout</string>
+
+    <!-- Control Panel Edit Mode Orientation & Quick Slider Actions -->
+    <string name="cp_orientation_p">P</string>
+    <string name="cp_orientation_l">L</string>
+    <string name="cp_orientation_portrait_cd">Portrait vertical slider orientation</string>
+    <string name="cp_orientation_landscape_cd">Landscape horizontal slider orientation</string>
+    <string name="cp_volume_mute_cd">Toggle mute</string>
+    <string name="cp_volume_muted_label">Muted</string>
+    <string name="cp_volume_unmuted_label">Unmuted</string>
+    <string name="cp_brightness_auto_cd">Toggle auto brightness</string>
+    <string name="cp_brightness_auto_on">Auto Brightness On</string>
+    <string name="cp_brightness_auto_off">Manual Brightness</string>
+    <string name="cp_lock">Lock</string>
+    <string name="cp_smart_view">Smart View</string>
+    <string name="cp_smart_view_sub">Mirror screen</string>
+    <string name="cp_privacy_display">Privacy display</string>
+    <string name="cp_nearby_devices">Nearby devices</string>
+    <string name="cp_smart_things">SmartThings</string>
+    <string name="cp_smart_things_sub">Device control</string>
+    <string name="cp_play_last_song">Play last song</string>
+
+    <!-- Home Edit Mode, Clock Resize & Liquid Glass Context Menu -->
+    <string name="home_edit_done">Done</string>
+    <string name="home_edit_hint">Hold and drag to arrange items</string>
+    <string name="home_edit_wallpapers">Wallpapers</string>
+    <string name="home_edit_icon_style">Icons</string>
+    <string name="home_edit_widgets">Widgets</string>
+    <string name="home_edit_all_apps">All Apps</string>
+    <string name="home_edit_settings">Settings</string>
+    <string name="home_edit_library">Library</string>
+    <string name="home_edit_remove_cd">Remove from Home</string>
+    <string name="clock_resize_cd">Drag corner to resize clock</string>
+    <string name="clock_remove_cd">Hide clock widget</string>
+    <string name="home_widgets_restore_title">Home Widgets</string>
+    <string name="home_widget_clock_hero">Large Crystal Clock</string>
+    <string name="home_widget_weather_pair">Weather &amp; Analog Clock Widgets</string>
+    <string name="home_widget_grid_settings">Grid &amp; Dock Settings</string>
+    <string name="widgets_picker_title">Add Widgets</string>
+    <string name="widgets_tab_featured">Featured</string>
+    <string name="widgets_tab_all">All</string>
+    <string name="widgets_search_hint">Search app or widget…</string>
+    <string name="widgets_search_cd">Search widgets</string>
+    <string name="widgets_builtin_section">Built-in Home Controls</string>
+    <string name="widgets_installed_section">Installed App Widgets</string>
+    <string name="widgets_empty_state">No installable app widgets found on this device.</string>
+    <string name="widgets_bind_denied">Widget permission was denied. You can try again anytime.</string>
+    <string name="widgets_added_fmt">Added %1$s widget</string>
+    <string name="widgets_removed_fmt">Removed %1$s widget</string>
+    <string name="widgets_preview_fallback">Widget preview unavailable</string>
+    <string name="clock_depth_hidden_toast">Clock tucked away — restore in Widgets</string>
+    <string name="clock_depth_overflow_toast_fmt">Moved %1$d app(s) to the next Home page</string>
+    <string name="home_widget_depth_toggle">Clock Depth Layer</string>
+    <string name="home_removed_from_home_fmt">Removed %1$s from Home</string>
+    <string name="home_added_to_home_fmt">Added %1$s to Home</string>
+    <string name="home_added_to_dock_fmt">Pinned %1$s to Dock</string>
+    <string name="home_drag_drop_hint">Drop on Home grid or Dock</string>
+
+    <!-- Liquid Glass Context Menu & Widget Menu -->
+    <string name="action_edit_home_screen">Edit Home Screen</string>
+    <string name="action_hide_app">Hide App</string>
+    <string name="action_unhide_app">Unhide App</string>
+    <string name="action_lock_app">Lock App</string>
+    <string name="action_unlock_app">Unlock App</string>
+    <string name="action_uninstall_app">Uninstall</string>
+    <string name="action_remove_from_home">Remove</string>
+    <string name="action_widget_settings">Widget Settings</string>
+    <string name="action_resize_clock">Resize Clock</string>
+    <string name="action_remove_widget">Remove Widget</string>
+    <string name="app_locked_toast">%1$s is locked — long-press to unlock</string>
+    <string name="app_hidden_toast">%1$s hidden from drawer</string>
+    <string name="app_unhidden_toast">%1$s shown in drawer</string>
+
+    <!-- Right-Swipe App Library / Vault -->
+    <string name="app_vault_title">App Library</string>
+    <string name="app_vault_search_hint">App Library</string>
+    <string name="app_vault_cat_suggestions">Suggestions</string>
+    <string name="app_vault_cat_utilities">Utilities &amp; Tools</string>
+    <string name="app_vault_cat_communication">Communication</string>
+    <string name="app_vault_cat_productivity">Productivity &amp; Notes</string>
+    <string name="app_vault_cat_media">Media &amp; Camera</string>
+    <string name="app_vault_cat_system">System &amp; Web</string>
+    <string name="app_vault_empty_category">No apps in this category</string>
+
+    <!-- System Bridge & Sleep Countdown -->
+    <string name="cp_sleep_timer_off">Timer Off</string>
+    <string name="cp_sleep_timer_cycle_btn">Sleep: %1$s</string>
+    <string name="cp_sleep_timer_started_fmt">Sleep timer set for %1$d min</string>
+    <string name="cp_sleep_timer_cancelled">Sleep timer cancelled</string>
+    <string name="cp_sleep_timer_finished">Sleep timer finished — media paused &amp; screen dimmed</string>
+    <string name="cp_status_wifi_cd">Wi-Fi active</string>
+    <string name="cp_status_mobile_data_cd">Mobile data active</string>
+    <string name="cp_status_bluetooth_cd">Bluetooth active</string>
+    <string name="cp_status_sleep_cd">Sleep mode active</string>
+    <string name="cp_sleep_mode_title">Sleep Mode</string>
+    <string name="notif_dismiss_cd">Dismiss notification</string>
+    <string name="home_add_page_cd">Create new home page</string>
+    <string name="home_add_page_hint">Add Page</string>
+    <string name="home_aux_page_label_fmt">Page %1$d</string>
+    <string name="home_aux_page_empty_hint">Drag apps here or tap + in App Drawer</string>
+    <string name="home_aux_page_created_fmt">Created Page %1$d</string>
+    <string name="home_aux_page_remove">Remove empty page</string>
+    <string name="drawer_no_match_letter_fmt">No apps starting with %1$s</string>
+    <string name="drawer_alphabet_rail_cd">Alphabet index scrubber</string>
+
+    <!-- Phase 7: Resizable App-to-Widget Shortcuts -->
+    <string name="quick_menu_resize_widget">Resize Widget</string>
+    <string name="app_widget_tap_to_add">Tap to add a shortcut</string>
+    <string name="app_widget_add_slot_cd">Add app shortcut</string>
+    <string name="app_widget_resize_cd">Drag corner to resize app widget</string>
+    <string name="app_widget_shortcut_camera">Camera</string>
+    <string name="app_widget_shortcut_meta_ai">Meta AI</string>
+    <string name="app_widget_shortcut_new_chat">New Chat</string>
+    <string name="app_widget_shortcut_status">Status</string>
+    <string name="app_widget_shortcut_wifi">Wi-Fi</string>
+    <string name="app_widget_shortcut_bluetooth">Bluetooth</string>
+    <string name="app_widget_shortcut_battery">Battery</string>
+    <string name="app_widget_shortcut_display">Display</string>
+    <string name="app_widget_shortcut_search">Search</string>
+    <string name="app_widget_shortcut_shorts">Shorts</string>
+    <string name="app_widget_shortcut_subs">Subscriptions</string>
+    <string name="app_widget_shortcut_dial">Dialer</string>
+    <string name="app_widget_shortcut_contacts">Contacts</string>
+    <string name="app_widget_shortcut_open">Open App</string>
+    <string name="app_widget_size_1x1">1×1</string>
+    <string name="app_widget_size_2x1">2×1</string>
+    <string name="app_widget_size_3x1">3×1</string>
+    <string name="app_widget_size_2x2">2×2</string>
+    <string name="app_widget_resized_toast">%1$s resized to %2$s</string>
+    <string name="app_widget_shortcut_added_toast">Added %1$s shortcut</string>
+
+    <!-- Lock Screen Blue Silk Aesthetic, Biometric Bridge, Safe-Zone Placement & Collections Editor -->
+    <string name="wp_blue_silk_wave">Blue Silk Wave</string>
+    <string name="lock_battery_device_label">Glass Phone</string>
+    <string name="lock_greeting_hello">hello</string>
+    <string name="lock_collections_title">COLLECTIONS</string>
+    <string name="lock_collections_customize">Customize</string>
+    <string name="lock_collections_add_cd">Add new lock preset</string>
+    <string name="lock_collections_custom_name_fmt">Custom %1$d</string>
+    <string name="lock_edit_cancel">Cancel</string>
+    <string name="lock_edit_done">Done</string>
+    <string name="lock_edit_restore_shortcuts">Restore Shortcuts</string>
+    <string name="lock_edit_remove_shortcut_cd">Remove lock screen shortcut</string>
+    <string name="lock_edit_clock_resize_cd">Drag to resize or position clock</string>
+    <string name="lock_edit_disabled_toast">Enable \"Edit Lock Screen on Lock Screen\" in Settings</string>
+    <string name="lock_font_color_title">Font &amp; Color</string>
+    <string name="lock_font_sample_12">12</string>
+    <string name="lock_font_condensed">Tall</string>
+    <string name="lock_font_rounded">Soft</string>
+    <string name="lock_font_classic">Classic</string>
+    <string name="lock_font_serif">Serif</string>
+    <string name="lock_font_mono">Mono</string>
+    <string name="lock_style_glass">Glass</string>
+    <string name="lock_style_solid">Solid</string>
+    <string name="lock_biometric_prompt_btn">Use Biometrics</string>
+    <string name="lock_biometric_prompt_title">Unlock Glass Home</string>
+    <string name="lock_biometric_prompt_sub">Confirm identity via Android BiometricPrompt</string>
+    <string name="lock_biometric_prompt_negative">Use Glass Ring</string>
+    <string name="fp_edit_lock_toggle">Edit Lock Screen on Lock Screen</string>
+    <string name="fp_edit_lock_toggle_sub">Allow long-pressing the lock screen to open Collections &amp; Font/Color editor</string>
+    <string name="fp_biometric_bridge_toggle">Android BiometricPrompt Bridge</string>
+    <string name="fp_biometric_bridge_sub">Show optional OS BiometricPrompt trigger when biometric hardware is enrolled (does not replace system lock screen)</string>
+    <string name="fp_biometric_status_ready">Hardware ready: OS BiometricPrompt enrolled &amp; active</string>
+    <string name="fp_biometric_status_not_enrolled">Hardware detected: enroll fingerprint in Android Settings to use OS BiometricPrompt (UI ring remains active)</string>
+    <string name="fp_biometric_status_no_hardware">No OS biometric sensor detected — interactive UI ring active</string>
+    <string name="fp_biometric_status_legacy_fallback">Legacy API: interactive UI ring active</string>
+    <string name="fp_biometric_status_unavailable">Biometric service unavailable — interactive UI ring active</string>
+    <string name="fp_placement_title">Fingerprint Placement (Safe Zone)</string>
+    <string name="fp_placement_sub">Clamped strictly between the clock widget and bottom shortcuts / navigation bar</string>
+    <string name="fp_place_center_lower">Center Low</string>
+    <string name="fp_place_center_mid">Ergonomic Mid</string>
+    <string name="fp_place_left_lower">Left</string>
+    <string name="fp_place_right_lower">Right</string>
+    <string name="fp_place_custom">Custom</string>
+    <string name="fp_placement_x_label">Horizontal Position</string>
+    <string name="fp_placement_y_label">Vertical Height in Safe Zone</string>
+    <string name="fp_placement_coords_fmt">Safe Zone X %1$d%% • Y %2$d%% (%3$s)</string>
+    <string name="fp_placement_pad_clock_zone">Clock Zone</string>
+    <string name="fp_placement_pad_nav_zone">Shortcuts &amp; Nav Bar</string>
+    <string name="lock_edit_color_label">Color</string>
+    <string name="lock_edit_depth_toggle_cd">Toggle foreground depth mask</string>
+    <string name="lock_edit_open_sheet_cd">Open Font and Color editor</string>
+    <string name="lock_edit_hour_resize_cd">Drag corner to resize hour digits</string>
+    <string name="lock_edit_minute_resize_cd">Drag corner to resize minute digits</string>
+    <string name="lock_depth_mode_label">Depth Mode</string>
+    <string name="lock_depth_mode_3">3-Layer Classic</string>
+    <string name="lock_depth_mode_4">4-Layer Split</string>
+    <string name="lock_hour_size_label">Hour Size</string>
+    <string name="lock_minute_size_label">Minute Size</string>
+    <string name="lock_split_reset_positions">Reset Positions</string>
+    <string name="settings_depth_mode_title">Depth Layer Architecture</string>
+    <string name="settings_depth_mode_summary_3">Layer 1 (Top): Transparent Subject  •  Layer 2: Clock &amp; Notifications  •  Layer 3 (Bottom): Background</string>
+    <string name="settings_depth_mode_summary_4">Layer 1 (Top): Hour  •  Layer 2: Transparent Subject  •  Layer 3: Minute  •  Layer 4 (Bottom): Background</string>
+    <string name="settings_pick_subject_cutout">Pick Subject (PNG)</string>
+    <string name="settings_clear_subject_cutout">Clear Subject</string>
+    <string name="settings_subject_applied">Transparent subject layer updated</string>
+    <string name="settings_subject_cleared">Subject layer reset to wallpaper cutout</string>
+    <string name="settings_subject_scale">Subject Scale</string>
+    <string name="settings_subject_angle">Subject Angle</string>
+    <string name="settings_subject_offset_x">Subject Horizontal Fit</string>
+    <string name="settings_subject_offset_y">Subject Vertical Fit</string>
+    <string name="settings_subject_reset_fit">Reset Fit</string>
+    <string name="settings_notif_overlap_clock">Overlap Clock &amp; Depth Layers</string>
+    <string name="settings_notif_overlap_clock_sub">Span lock notifications from top camera band down to above bottom controls without touching the fingerprint sensor</string>
+    <string name="settings_upper_budget">Clock &amp; Depth Space Budget</string>
+</resources>
+
+
+
+

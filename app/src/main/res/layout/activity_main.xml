@@ -1,0 +1,1099 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.launcher.MainActivity">
+
+    <!-- Shared Home Backdrop Layer (blurred live behind translucent Control Panel on API 31+) -->
+    <FrameLayout
+        android:id="@+id/homeBackdropBlurLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Layer 1: Far Wallpaper & Ambient Midground (Lowest Z-index, behind Clock) -->
+        <FrameLayout
+            android:id="@+id/wallpaperParallaxContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="0dp">
+
+            <ImageView
+                android:id="@+id/wallpaperLayerFar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
+
+            <ImageView
+                android:id="@+id/wallpaperLayerMid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
+
+            <View
+                android:id="@+id/wallpaperContrastScrim"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_wallpaper_contrast_scrim" />
+        </FrameLayout>
+
+        <!-- Layer 2: Midground Editorial Clock & Date Widget (Strictly between Far Background and Foreground Subject) -->
+        <LinearLayout
+            android:id="@+id/homeTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="2dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp">
+
+            <TextView
+                android:id="@+id/homeDateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.03"
+                android:shadowColor="#73000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="6"
+                android:textColor="#EBFFFFFF"
+                android:textSize="14.5sp"
+                tools:text="Thu, 11 Jun" />
+
+            <com.example.ui.home.LiquidGlassClockView
+                android:id="@+id/homeClockText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="72sp"
+                tools:text="7:34" />
+        </LinearLayout>
+
+        <!-- Layer 3: Foreground Depth Subject Cutout (Overlaps lower clock edge when Depth Clock is enabled, strictly BELOW Home Icons & Dock) -->
+        <FrameLayout
+            android:id="@+id/wallpaperForeDepthContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="4dp">
+
+            <ImageView
+                android:id="@+id/wallpaperLayerFore"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
+        </FrameLayout>
+
+        <!-- Layer 4: App Icons & Dock Workspace (Highest Home Z-index: ALWAYS in front of Foreground Subject & locked against parallax) -->
+        <LinearLayout
+            android:id="@+id/homeWorkspace"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="6dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp">
+
+            <FrameLayout
+                android:id="@+id/homeClockSpacer"
+                android:layout_width="match_parent"
+                android:layout_height="118dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <!-- Interactive Clock Selection & Resize Frame (visible when selected or in Edit Mode) -->
+                <FrameLayout
+                    android:id="@+id/clockEditFrameOverlay"
+                    android:layout_width="250dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center_horizontal|bottom"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="4dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageButton
+                        android:id="@+id/btnClockRemoveBadge"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="top|start"
+                        android:layout_marginStart="0dp"
+                        android:layout_marginTop="0dp"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="@string/clock_remove_cd"
+                        android:padding="13dp"
+                        android:scaleType="centerInside" />
+
+                    <ImageView
+                        android:id="@+id/clockResizeHandle"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="-4dp"
+                        android:layout_marginBottom="-4dp"
+                        android:clickable="true"
+                        android:contentDescription="@string/clock_resize_cd"
+                        android:focusable="true"
+                        android:padding="10dp"
+                        android:scaleType="centerInside" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Frosted Liquid Glass Widgets Row: Weather (Left) + Analog Clock (Right) -->
+            <LinearLayout
+                android:id="@+id/homeWidgetsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:baselineAligned="false"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/weatherWidgetSlot"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <com.example.ui.home.FrostedWeatherWidgetView
+                            android:id="@+id/frostedWeatherWidget"
+                            android:layout_width="match_parent"
+                            android:layout_height="118dp"
+                            android:clickable="true"
+                            android:contentDescription="@string/home_weather_title"
+                            android:focusable="true" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="4"
+                            android:text="@string/home_weather_title"
+                            android:textColor="#F0FFFFFF"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btnWeatherRemoveBadge"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="top|start"
+                        android:layout_marginStart="-6dp"
+                        android:layout_marginTop="-6dp"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="@string/action_remove_widget"
+                        android:elevation="6dp"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/analogClockWidgetSlot"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <com.example.ui.home.FrostedAnalogClockView
+                            android:id="@+id/frostedAnalogClockWidget"
+                            android:layout_width="match_parent"
+                            android:layout_height="118dp"
+                            android:clickable="true"
+                            android:contentDescription="@string/home_clock_widget_title"
+                            android:focusable="true" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="4"
+                            android:text="@string/home_clock_widget_title"
+                            android:textColor="#F0FFFFFF"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btnAnalogClockRemoveBadge"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="top|start"
+                        android:layout_marginStart="-6dp"
+                        android:layout_marginTop="-6dp"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="@string/action_remove_widget"
+                        android:elevation="6dp"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Placed Real Android AppWidgets Host Container (hidden when empty so default layout stays unchanged) -->
+            <LinearLayout
+                android:id="@+id/homePlacedWidgetsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <!-- Home Grid Container (strictly clipped so icons & badges never collide with widgets above or Dock below) -->
+            <FrameLayout
+                android:id="@+id/homePagesViewport"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipChildren="true"
+                android:clipToPadding="true">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/homeGridRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="true"
+                    android:clipToPadding="true"
+                    android:overScrollMode="never"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp" />
+
+                <TextView
+                    android:id="@+id/emptyHomeHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_glass_card"
+                    android:gravity="center"
+                    android:maxWidth="280dp"
+                    android:padding="20dp"
+                    android:text="@string/empty_home_hint"
+                    android:textColor="@color/glass_text_primary"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <!-- Auxiliary Home Page (Page 1, 2, ... distinct from Page 0 primary layout) -->
+                <LinearLayout
+                    android:id="@+id/homeAuxPageContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:paddingTop="6dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="6dp"
+                        android:paddingBottom="6dp">
+
+                        <TextView
+                            android:id="@+id/homeAuxPageLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.03"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="4"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="12.5sp"
+                            tools:text="Page 2" />
+
+                        <TextView
+                            android:id="@+id/btnRemoveEmptyAuxPage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_glass_pill"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:paddingHorizontal="12dp"
+                            android:text="@string/home_aux_page_remove"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/homeAuxPageRecycler"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:clipChildren="true"
+                            android:clipToPadding="true"
+                            android:overScrollMode="never"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="12dp" />
+
+                        <TextView
+                            android:id="@+id/homeAuxPageEmptyHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_glass_pill"
+                            android:gravity="center"
+                            android:maxWidth="250dp"
+                            android:paddingHorizontal="18dp"
+                            android:paddingVertical="12dp"
+                            android:text="@string/home_aux_page_empty_hint"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <!-- Trailing Empty Slot "+" Button (shown only in Home Edit Mode) -->
+                <LinearLayout
+                    android:id="@+id/homeAddPageSlot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageButton
+                        android:id="@+id/btnHomeAddPage"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:contentDescription="@string/home_add_page_cd"
+                        android:elevation="4dp"
+                        android:padding="18dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_plus"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:shadowColor="#80000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="4"
+                        android:text="@string/home_add_page_hint"
+                        android:textColor="#F0FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Compact Multi-Page Indicator Strip -->
+            <LinearLayout
+                android:id="@+id/homePageIndicatorRow"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="4dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone" />
+
+            <!-- Floating Translucent Pill Search Bar + Quick Lock / Recents / Apps -->
+            <LinearLayout
+                android:id="@+id/homeBottomActionsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/btnHomeLockPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/home_lock_cd"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="48dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="11dp">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_lock"
+                        app:tint="@color/white" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnHomeSearchPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginHorizontal="8dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/home_search_pill"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="104dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_search"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/home_search_pill"
+                        android:textColor="@color/white"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnOpenRecentsPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/open_recents_cd"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="48dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp">
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginEnd="5dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_recents"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/recents_pill_btn"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Liquid Glass Bottom Dock (safe margin above edit bar & below Home grid) -->
+            <FrameLayout
+                android:id="@+id/dockCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="2dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_glass_dock"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:paddingHorizontal="12dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="10dp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/dockRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never" />
+            </FrameLayout>
+
+            <!-- Home Edit Mode Action Bar (balanced evenly so all actions fit cleanly without clipping) -->
+            <HorizontalScrollView
+                android:id="@+id/homeEditBottomBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_glass_dock"
+                android:clipToPadding="true"
+                android:fillViewport="true"
+                android:overScrollMode="never"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="4dp"
+                android:scrollbars="none"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:id="@+id/homeEditActionsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btnEditActionWallpapers"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_wallpaper"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/home_edit_wallpapers"
+                            android:textColor="@color/white"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnEditActionIconStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_palette"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/home_edit_icon_style"
+                            android:textColor="@color/white"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnEditActionWidgets"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_grid"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/home_edit_widgets"
+                            android:textColor="@color/white"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnEditActionAllApps"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_popup_window"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/home_edit_all_apps"
+                            android:textColor="@color/white"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnEditActionSettings"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_settings"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/home_edit_settings"
+                            android:textColor="@color/white"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btnEditActionDone"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="48dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_check"
+                            app:tint="#BAE6FD" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:text="@string/home_edit_done"
+                            android:textColor="#BAE6FD"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <!-- Home Edit Mode Floating Top Bar (Done check pill, hint, and Quick Wallpapers pill) -->
+        <LinearLayout
+            android:id="@+id/homeEditTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageButton
+                android:id="@+id/btnHomeEditTopWallpapers"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_pill"
+                android:contentDescription="@string/home_edit_wallpapers"
+                android:padding="13dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_wallpaper"
+                app:tint="@color/white" />
+
+            <TextView
+                android:id="@+id/homeEditHintText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:shadowColor="#80000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4"
+                android:text="@string/home_edit_hint"
+                android:textColor="#F0FFFFFF"
+                android:textSize="12sp" />
+
+            <ImageButton
+                android:id="@+id/btnHomeEditDone"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_pill"
+                android:contentDescription="@string/home_edit_done"
+                android:padding="13dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_check"
+                app:tint="@color/white" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Subtle Right-Edge Liquid Glass Pull Handle for One-Handed Control Panel -->
+    <FrameLayout
+        android:id="@+id/edgePanelHandle"
+        android:layout_width="28dp"
+        android:layout_height="96dp"
+        android:layout_gravity="end|center_vertical"
+        android:clickable="true"
+        android:contentDescription="@string/edge_handle_cd"
+        android:elevation="6dp"
+        android:focusable="true">
+
+        <View
+            android:layout_width="5dp"
+            android:layout_height="62dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_glass_handle" />
+    </FrameLayout>
+
+    <!-- Frosted Translucent Backdrop Scrim (low opacity for Control Panel blur, deeper for Drawer) -->
+    <View
+        android:id="@+id/backdropScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="#260A1328"
+        android:elevation="16dp"
+        android:visibility="gone" />
+
+    <!-- Liquid Glass App Drawer Sheet (light ~10-15% frosted glass so wallpaper shines through) -->
+    <LinearLayout
+        android:id="@+id/appDrawerContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:clickable="true"
+        android:elevation="24dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/drawerHandleTap"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:contentDescription="@string/cp_close_cd"
+            android:focusable="true">
+
+            <View
+                android:layout_width="44dp"
+                android:layout_height="5dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_glass_handle" />
+        </FrameLayout>
+
+        <!-- Drawer Search Bar -->
+        <LinearLayout
+            android:id="@+id/drawerSearchBar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_glass_search_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search"
+                app:tint="#D9FFFFFF" />
+
+            <EditText
+                android:id="@+id/drawerSearchInput"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="@string/search_apps_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:textColor="@color/white"
+                android:textColorHint="#A6FFFFFF"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/btnClearSearch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cp_close_cd"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="#D9FFFFFF" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="4dp"
+            android:text="@string/app_drawer_title"
+            android:textColor="#D9FFFFFF"
+            android:textSize="13sp" />
+
+        <FrameLayout
+            android:id="@+id/drawerGridContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/appDrawerRecycler"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingEnd="30dp"
+                android:paddingBottom="28dp" />
+
+            <!-- Right-Edge Hold-to-Spotlight A-Z Scrubber Rail -->
+            <com.example.ui.launcher.AlphabetIndexRailView
+                android:id="@+id/alphabetIndexRail"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginVertical="6dp"
+                android:paddingVertical="4dp" />
+
+            <!-- Floating Frosted Glass Active Letter Bubble -->
+            <TextView
+                android:id="@+id/drawerLetterPreviewBubble"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="40dp"
+                android:background="@drawable/bg_glass_pill"
+                android:elevation="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="C" />
+
+            <!-- Zero-Match Floating Pill (shown while holding a letter with no apps) -->
+            <TextView
+                android:id="@+id/drawerNoMatchPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_glass_pill"
+                android:elevation="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="No apps starting with Y" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Right-Swipe Translucent Liquid Glass App Library / Vault -->
+    <include
+        android:id="@+id/appVaultInclude"
+        layout="@layout/view_app_vault" />
+
+    <!-- Fullscreen In-Launcher App Layer (strictly below Floating Popups so popups stay always on top) -->
+    <include
+        android:id="@+id/fullscreenAppInclude"
+        layout="@layout/view_fullscreen_app" />
+
+    <!-- Real In-Launcher Dual-Pane Split Workspace -->
+    <include
+        android:id="@+id/splitWorkspaceInclude"
+        layout="@layout/view_split_workspace" />
+
+    <!-- Recent Apps Viewing System (Stack / Horizontally / Vertically) -->
+    <include
+        android:id="@+id/recentsInclude"
+        layout="@layout/view_recents_overlay" />
+
+    <!-- Real Floating, Draggable, Resizable Liquid Glass Popup Window -->
+    <include
+        android:id="@+id/floatingPopupInclude"
+        layout="@layout/view_floating_popup" />
+
+    <!-- Built-In Liquid Glass Control Panel -->
+    <include
+        android:id="@+id/controlPanelInclude"
+        layout="@layout/view_control_panel" />
+
+    <!-- Anchored Liquid Glass App Long-Press Menu (Highest Z-Index Layer) -->
+    <include
+        android:id="@+id/appQuickMenuInclude"
+        layout="@layout/view_app_quick_menu" />
+
+    <!-- Phase 7: Floating Frosted Shortcut Picker ("Tap to add a shortcut") -->
+    <include
+        android:id="@+id/shortcutPickerInclude"
+        layout="@layout/view_shortcut_picker" />
+
+    <!-- Morphing 60/120 FPS Dynamic Island Overlay -->
+    <include
+        android:id="@+id/dynamicIslandInclude"
+        layout="@layout/view_dynamic_island" />
+
+    <!-- Stealth Control Panel Bar Trigger Zone (Zero Extra Permissions / Cutout-Aware) -->
+    <FrameLayout
+        android:id="@+id/controlPanelBarHitZone"
+        android:layout_width="140dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:clickable="false"
+        android:contentDescription="@string/cp_bar_trigger_cd"
+        android:elevation="32dp"
+        android:focusable="false"
+        android:importantForAccessibility="yes">
+
+        <View
+            android:id="@+id/controlPanelBarVisual"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:layout_gravity="top|center_horizontal" />
+    </FrameLayout>
+
+    <!-- Depth-Effect Lock Screen with Virtual In-Display Fingerprint Animation -->
+    <include
+        android:id="@+id/lockScreenInclude"
+        layout="@layout/view_lock_screen" />
+
+    <!-- Drag-from-Drawer Floating Ghost & Drop Hint Pill -->
+    <TextView
+        android:id="@+id/drawerDropHintPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/bg_glass_pill"
+        android:elevation="46dp"
+        android:fontFamily="sans-serif-medium"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:text="@string/home_drag_drop_hint"
+        android:textColor="@color/white"
+        android:textSize="12.5sp"
+        android:visibility="gone" />
+
+    <com.example.ui.glass.LiquidGlassIconView
+        android:id="@+id/drawerDragGhostIcon"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:layout_gravity="top|start"
+        android:elevation="48dp"
+        android:visibility="gone" />
+
+</FrameLayout>

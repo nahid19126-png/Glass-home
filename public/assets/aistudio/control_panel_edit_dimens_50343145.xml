@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control Panel Edit Mode: sizes. 1 grid cell = min width x min height. -->
+<resources>
+    <!-- Tile body size (resize logic should snap to multiples of cell + gap) -->
+    <dimen name="edit_tile_min_width">76dp</dimen>
+    <dimen name="edit_tile_min_height">160dp</dimen>
+    <!-- Radius larger than half the short side => automatic pill shape -->
+    <dimen name="edit_tile_corner_radius">40dp</dimen>
+    <dimen name="edit_tile_rim_width">2.5dp</dimen>
+
+    <!-- Room around the body so overhanging badges/handle never clip -->
+    <dimen name="edit_tile_chrome_inset">14dp</dimen>
+    <dimen name="edit_tile_content_padding">6dp</dimen>
+
+    <!-- Remove badge (centered on top-left body corner) -->
+    <dimen name="edit_remove_badge_size">28dp</dimen>
+    <dimen name="edit_remove_badge_overhang">-14dp</dimen>
+    <dimen name="edit_remove_badge_minus_width">12dp</dimen>
+    <dimen name="edit_remove_badge_minus_height">2.5dp</dimen>
+
+    <!-- Edit pill -->
+    <dimen name="edit_badge_height">28dp</dimen>
+    <dimen name="edit_badge_padding_h">14dp</dimen>
+    <dimen name="edit_badge_corner_radius">14dp</dimen>
+    <dimen name="edit_badge_text_size">15sp</dimen>
+
+    <!-- Resize handle: 48dp touch target, 28dp visible arc (via padding) -->
+    <dimen name="edit_resize_handle_touch">48dp</dimen>
+    <dimen name="edit_resize_handle_padding">10dp</dimen>
+    <dimen name="edit_resize_handle_overhang">-14dp</dimen>
+
+    <!-- Drag lift state (apply from code) -->
+    <dimen name="edit_tile_drag_elevation">16dp</dimen>
+    <item name="edit_tile_drag_scale" format="float" type="dimen">1.06</item>
+    <item name="edit_tile_drag_alpha" format="float" type="dimen">0.92</item>
+
+    <!-- Empty slot -->
+    <dimen name="edit_empty_slot_stroke_width">2dp</dimen>
+    <dimen name="edit_empty_slot_dash_width">8dp</dimen>
+    <dimen name="edit_empty_slot_dash_gap">6dp</dimen>
+    <dimen name="edit_empty_slot_plus_size">40dp</dimen>
+</resources>

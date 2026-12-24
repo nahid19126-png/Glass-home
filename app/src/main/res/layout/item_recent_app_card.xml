@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/recentCardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <!-- App Icon & Single-Line Title cleanly above each Recent Card (dynamically clipped in Stack mode so headers never collide) -->
+    <LinearLayout
+        android:id="@+id/recentCardHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="9dp"
+        android:gravity="center_vertical|start"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="6dp">
+
+        <com.example.ui.glass.LiquidGlassIconView
+            android:id="@+id/recentCardAppIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp" />
+
+        <TextView
+            android:id="@+id/recentCardAppLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:shadowColor="#B3000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="5"
+            android:textColor="@color/white"
+            android:textSize="13.5sp"
+            tools:text="Messages" />
+
+        <TextView
+            android:id="@+id/recentCardModeBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:textColor="#E0F2FE"
+            android:textSize="10.5sp"
+            tools:text="Popup" />
+    </LinearLayout>
+
+    <!-- Full-Bleed Rounded Flash-Card Preview Surface (26dp rounded clip, crisp rim outside blur target) -->
+    <FrameLayout
+        android:id="@+id/recentCardSurface"
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:clickable="true"
+        android:clipChildren="true"
+        android:clipToPadding="true"
+        android:focusable="true">
+
+        <!-- Dedicated Blur Target Layer: depth RenderEffect applies here ONLY so rim & rounded edges stay razor sharp -->
+        <FrameLayout
+            android:id="@+id/recentCardPreviewLayer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Rich Full-Bleed Last-Page App Preview (Canvas-rendered, zero bitmap cost) -->
+            <ImageView
+                android:id="@+id/recentCardFallbackPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="fitXY" />
+
+            <!-- Real Captured Task/App Snapshot Bitmap (displayed on top when cached in RecentsSnapshotStore) -->
+            <ImageView
+                android:id="@+id/recentCardSnapshotImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Low-RAM / Pre-API 31 Frosted Depth Fallback Overlay (smooth alpha drives blur-to-sharp feel without RenderEffect) -->
+        <View
+            android:id="@+id/recentCardDepthFrost"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:background="@drawable/bg_recent_card_frost"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <!-- Dynamic Depth Scrim (interpolates continuously: 0 active -> subtle behind -> deeper off-focus) -->
+        <View
+            android:id="@+id/recentCardDepthScrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:background="@drawable/bg_recent_card_depth_scrim"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <!-- Privacy Blur Mask Overlay (preserved for Blur App Previews & per-app privacy setting) -->
+        <FrameLayout
+            android:id="@+id/recentCardBlurOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#E0080D1A"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_blur_privacy"
+                    app:tint="#E0F2FE" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/recents_preview_hidden"
+                    android:textColor="#E0F2FE"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Crisp 1dp Liquid Glass Rim Highlight (stays sharp even on depth-blurred cards) -->
+        <View
+            android:id="@+id/recentCardRimBorder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_recent_card_rim"
+            android:clickable="false"
+            android:focusable="false" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Liquid Glass Slider (reference: 34767.jpg)
+    Drop-in component for a native Android launcher.
+
+    INTEGRATION (for Google AI Studio / developers)
+    - Root:            @id/liquid_glass_slider_root
+    - Slider control:  @id/slider_glass_seekbar   (SeekBar, progress 0-100)
+        * Read/write value:   seekBar.progress
+        * Listener:           setOnSeekBarChangeListener { onProgressChanged(...) }
+    - Track layers (in @drawable/slider_track_bg):
+        * slider_track_bg      -> @android:id/background (inactive)
+        * slider_track_active  -> @android:id/progress   (active, follows progress)
+    - Thumb:           @drawable/slider_glass_thumb (follows progress automatically)
+    - Optional label:  @id/slider_value_label (update text in onProgressChanged)
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/liquid_glass_slider_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <!-- VALUE BINDING HOOK: progress 0-100, thumb position, and drag callbacks -->
+    <SeekBar
+        android:id="@+id/slider_glass_seekbar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:max="100"
+        android:progress="50"
+        android:minHeight="14dp"
+        android:maxHeight="14dp"
+        android:paddingStart="60dp"
+        android:paddingEnd="60dp"
+        android:splitTrack="false"
+        android:progressDrawable="@drawable/slider_track_bg"
+        android:thumb="@drawable/slider_glass_thumb"
+        android:thumbOffset="60dp"
+        android:background="@android:color/transparent" />
+
+    <!-- Optional value label; update from onProgressChanged -->
+    <TextView
+        android:id="@+id/slider_value_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|top"
+        android:layout_marginEnd="16dp"
+        android:text="50"
+        android:textSize="12sp"
+        android:textColor="@color/lg_track_active"
+        android:visibility="gone" />
+</FrameLayout>

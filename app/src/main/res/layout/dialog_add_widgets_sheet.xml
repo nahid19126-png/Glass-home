@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/addWidgetsSheetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
+    android:orientation="vertical"
+    android:paddingTop="10dp"
+    android:paddingBottom="18dp">
+
+    <!-- Drag handle -->
+    <View
+        android:layout_width="38dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_glass_handle" />
+
+    <!-- Header Row: Title + Search Toggle -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:paddingHorizontal="18dp">
+
+        <TextView
+            android:id="@+id/tvWidgetsSheetTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/widgets_picker_title"
+            android:textColor="#FFFFFFFF"
+            android:textSize="17sp" />
+
+        <ImageButton
+            android:id="@+id/btnWidgetsSearchToggle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/widgets_search_cd"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_search"
+            android:tint="#E6FFFFFF" />
+    </FrameLayout>
+
+    <!-- Collapsible Search Input -->
+    <EditText
+        android:id="@+id/etWidgetsSearch"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_glass_search_bar"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="10dp"
+        android:hint="@string/widgets_search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="#FFFFFFFF"
+        android:textColorHint="#99FFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <!-- Segmented Pill Switcher: Featured | All -->
+    <LinearLayout
+        android:id="@+id/widgetsTabSwitcher"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_popup_control_pill"
+        android:orientation="horizontal"
+        android:padding="4dp">
+
+        <TextView
+            android:id="@+id/tabWidgetsFeatured"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:text="@string/widgets_tab_featured"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13.5sp" />
+
+        <TextView
+            android:id="@+id/tabWidgetsAll"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:text="@string/widgets_tab_all"
+            android:textColor="#B3FFFFFF"
+            android:textSize="13.5sp" />
+    </LinearLayout>
+
+    <!-- Scrollable Body: Built-in Toggles + Real Android AppWidgets -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/widgetsSheetScroll"
+        android:layout_width="match_parent"
+        android:layout_height="380dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Built-in Launcher Widgets Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.04"
+                android:text="@string/widgets_builtin_section"
+                android:textColor="#B3FFFFFF"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/widgetsBuiltinCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchHeroClockWidget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:minHeight="48dp"
+                    android:text="@string/home_widget_clock_hero"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchWeatherAnalogWidgets"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:minHeight="48dp"
+                    android:text="@string/home_widget_weather_pair"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchClockDepthToggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:minHeight="48dp"
+                    android:text="@string/home_widget_depth_toggle"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Installed Android AppWidgets Section -->
+            <TextView
+                android:id="@+id/tvInstalledWidgetsHeading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.04"
+                android:text="@string/widgets_installed_section"
+                android:textColor="#B3FFFFFF"
+                android:textSize="12sp" />
+
+            <!-- Featured 2-column card grid container -->
+            <LinearLayout
+                android:id="@+id/widgetsFeaturedContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- All apps expandable list container -->
+            <LinearLayout
+                android:id="@+id/widgetsAllContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvWidgetsEmptyState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingVertical="24dp"
+                android:text="@string/widgets_empty_state"
+                android:textColor="#99FFFFFF"
+                android:textSize="13.5sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Bottom Footer: Grid & Dock Settings + Done -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp">
+
+        <Button
+            android:id="@+id/btnWidgetsGridSettings"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/home_widget_grid_settings"
+            android:textColor="#80BFFF" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/btnWidgetsSheetDone"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/action_done"
+            android:textColor="#FFFFFFFF" />
+    </LinearLayout>
+</LinearLayout>

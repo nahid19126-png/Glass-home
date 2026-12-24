@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Empty grid slot. Every visibly empty cell is one of these = a valid drop target.
+  BIND (b): setOnDragListener on edit_empty_slot_view; ENTERED -> setActivated(true),
+  EXITED/ENDED -> setActivated(false), DROP -> place the dragged tile here.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edit_empty_slot_view"
+    android:layout_width="@dimen/edit_tile_min_width"
+    android:layout_height="@dimen/edit_tile_min_height"
+    android:layout_margin="@dimen/edit_tile_chrome_inset"
+    android:background="@drawable/edit_empty_slot_bg"
+    android:tag="edit_empty_slot"
+    android:contentDescription="@string/edit_empty_slot_desc"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <ImageView
+        android:id="@+id/edit_empty_slot_plus"
+        android:layout_width="@dimen/edit_empty_slot_plus_size"
+        android:layout_height="@dimen/edit_empty_slot_plus_size"
+        android:layout_gravity="center"
+        android:src="@drawable/edit_empty_slot_plus"
+        android:importantForAccessibility="no" />
+</FrameLayout>

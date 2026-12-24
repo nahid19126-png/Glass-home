@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="LiquidGlassRulerSlider">
+        <attr name="lgValueFrom" format="float" />
+        <attr name="lgValueTo" format="float" />
+        <attr name="lgStepSize" format="float" />
+        <attr name="lgValue" format="float" />
+        <attr name="lgCounterMultiplier" format="float" />
+    </declare-styleable>
+</resources>

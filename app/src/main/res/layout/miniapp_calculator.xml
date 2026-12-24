@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <!-- Calculator Display -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_popup_inner_card"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/calcExpressionText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="start"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="#D9E2E8F0"
+            android:textSize="13sp"
+            tools:text="128 × 4 =" />
+
+        <TextView
+            android:id="@+id/calcDisplayText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="start"
+            android:fontFamily="sans-serif-light"
+            android:gravity="end"
+            android:maxLines="1"
+            android:text="0"
+            android:textColor="@color/white"
+            android:textSize="28sp" />
+    </LinearLayout>
+
+    <!-- 5-Row Responsive Button Grid -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/btnCalcClear" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="C" android:textColor="#FCA5A5" android:textSize="16sp" />
+            <TextView android:id="@+id/btnCalcBack" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="⌫" android:textColor="@color/white" android:textSize="15sp" />
+            <TextView android:id="@+id/btnCalcPercent" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="%" android:textColor="#7CE8FF" android:textSize="16sp" />
+            <TextView android:id="@+id/btnCalcDiv" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="÷" android:textColor="#7CE8FF" android:textSize="18sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/btnCalc7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="7" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalc8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="8" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalc9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="9" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalcMul" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="×" android:textColor="#7CE8FF" android:textSize="18sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/btnCalc4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="4" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalc5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="5" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalc6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="6" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalcSub" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="-" android:textColor="#7CE8FF" android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/btnCalc1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="1" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalc2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="2" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalc3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="3" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalcAdd" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="+" android:textColor="#7CE8FF" android:textSize="18sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView android:id="@+id/btnCalcSign" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="±" android:textColor="@color/white" android:textSize="16sp" />
+            <TextView android:id="@+id/btnCalc0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="0" android:textColor="@color/white" android:textSize="17sp" />
+            <TextView android:id="@+id/btnCalcDot" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_popup_control_pill" android:gravity="center" android:text="." android:textColor="@color/white" android:textSize="18sp" />
+            <TextView android:id="@+id/btnCalcEq" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="3dp" android:layout_weight="1" android:background="@drawable/bg_glass_circle_active_blue" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="=" android:textColor="@color/white" android:textSize="18sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

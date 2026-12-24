@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.example.ui.popup.PopupCardFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/floatingPopupCard"
+    android:layout_width="320dp"
+    android:layout_height="440dp"
+    android:layout_gravity="top|start"
+    android:background="@drawable/bg_popup_inner_card"
+    android:clickable="true"
+    android:clipChildren="true"
+    android:clipToPadding="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Slim Translucent Frosted Top Bar: ONLY center ••• drag handle & far-right ⋮ menu -->
+        <FrameLayout
+            android:id="@+id/popupTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:background="#52081020">
+
+            <!-- Top-Center 3 Horizontal Dots Drag Handle -->
+            <FrameLayout
+                android:id="@+id/popupDragHandle"
+                android:layout_width="88dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:clickable="true"
+                android:contentDescription="@string/popup_drag_handle_cd"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:alpha="0.96"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_more_horiz"
+                    app:tint="@color/white" />
+            </FrameLayout>
+
+            <!-- Top-Right 3 Vertical Dots Action Menu -->
+            <ImageButton
+                android:id="@+id/btnPopupMoreMenu"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/popup_menu_cd"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_more_vert"
+                app:tint="@color/white" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#33FFFFFF" />
+
+        <!-- Live Mini-App Content Host -->
+        <FrameLayout
+            android:id="@+id/popupContentHost"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <!-- Anchored Liquid Glass Overflow Dropdown Menu Scrim & Card -->
+    <FrameLayout
+        android:id="@+id/popupOverflowScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#33040814"
+        android:clickable="true"
+        android:elevation="12dp"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/popupOverflowCard"
+            android:layout_width="224dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="40dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_popup_inner_card"
+            android:elevation="16dp"
+            android:orientation="vertical"
+            android:padding="7dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/popupOverflowItemsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Subtle Non-Intrusive Bottom Indicator Bar -->
+    <View
+        android:id="@+id/popupBottomIndicator"
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_glass_pill"
+        android:alpha="0.52"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <!-- Bottom-Right Corner Aspect-Locked Resize Grip (48dp touch target, subtle curved corner visual) -->
+    <FrameLayout
+        android:id="@+id/popupResizeHandle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:clickable="true"
+        android:contentDescription="@string/floating_popup_drag_resize_cd"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="6dp"
+            android:alpha="0.82"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_popup_resize_corner" />
+    </FrameLayout>
+
+</com.example.ui.popup.PopupCardFrameLayout>

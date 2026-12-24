@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="5dp">
+
+    <FrameLayout
+        android:id="@+id/moduleSurfaceFrame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <com.example.ui.glass.LiquidGlassHorizontalSliderView
+            android:id="@+id/moduleHorizontalSlider"
+            android:layout_width="match_parent"
+            android:layout_height="56dp" />
+
+        <com.example.ui.glass.LiquidGlassVerticalSliderView
+            android:id="@+id/moduleVerticalSlider"
+            android:layout_width="match_parent"
+            android:layout_height="156dp"
+            android:layout_gravity="center_horizontal"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/btnModuleRemove"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|start"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/cp_remove_control_cd"
+            android:elevation="8dp"
+            android:padding="2dp"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/moduleResizeHandle"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="bottom|end"
+            android:contentDescription="@string/cp_resize_control_cd"
+            android:elevation="8dp"
+            android:padding="2dp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</FrameLayout>

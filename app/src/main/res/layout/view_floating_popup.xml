@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/floatingPopupOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="false"
+    android:elevation="32dp"
+    android:focusable="false"
+    android:visibility="gone">
+
+    <!-- Host for multiple simultaneous, independent, draggable & resizable Liquid Glass Popup Windows -->
+    <FrameLayout
+        android:id="@+id/floatingWindowsContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <!-- Floating Bottom Pill Prompt for Drag-to-Bottom Fullscreen Gesture -->
+    <TextView
+        android:id="@+id/releaseFullscreenPill"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="36dp"
+        android:background="@drawable/bg_glass_pill"
+        android:elevation="64dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:paddingHorizontal="20dp"
+        android:text="@string/popup_release_fullscreen"
+        android:textColor="@color/white"
+        android:textSize="13.5sp"
+        android:visibility="gone" />
+
+</FrameLayout>

@@ -1,0 +1,1246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/lockScreenRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:elevation="40dp"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <!-- ================================================================ -->
+    <!-- LAYER 1 (z = 0..5dp): Wallpaper + Wave Depth Mask + Tall Clock   -->
+    <!-- ================================================================ -->
+
+    <!-- Layer 1a (z = 0dp): Far Sky & Midground Silk Ribbons -->
+    <FrameLayout
+        android:id="@+id/lockWallpaperBackContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="0dp">
+
+        <ImageView
+            android:id="@+id/lockWallpaperFar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/lockWallpaperMid"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <!-- Layer 1b (z = 2dp): Date Header + Large Sculptural Glass Clock -->
+    <LinearLayout
+        android:id="@+id/lockClockContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="2dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="68dp">
+
+        <!-- Compact Pill Clock shown when clock is scaled to compact top mode -->
+        <LinearLayout
+            android:id="@+id/lockCollapsedClockPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_glass_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/lockCollapsedTimeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#F7FFFFFF"
+                android:textSize="22sp"
+                tools:text="14:05" />
+
+            <TextView
+                android:id="@+id/lockCollapsedDateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#DDF0F9FF"
+                android:textSize="14sp"
+                tools:text="Fri Sep 11" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/lockDateText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:letterSpacing="0.02"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="3dp"
+            android:shadowColor="#550F172A"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:textColor="#E6FFFFFF"
+            android:textSize="16sp"
+            tools:text="Fri Sep 11" />
+
+        <FrameLayout
+            android:id="@+id/lockClockInteractiveFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <com.example.ui.lockscreen.GlassmorphicDepthClockView
+                android:id="@+id/lockDepthClockView"
+                android:layout_width="match_parent"
+                android:layout_height="268dp"
+                android:layout_gravity="top|center_horizontal" />
+
+            <com.example.ui.lockscreen.GlassmorphicDepthClockView
+                android:id="@+id/lockMinuteClockView"
+                android:layout_width="wrap_content"
+                android:layout_height="168dp"
+                android:layout_gravity="top|center_horizontal"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Layer 1c (z = 4dp): Foreground Wave Crest / Transparent Subject overlapping Minute & Middle layer -->
+    <FrameLayout
+        android:id="@+id/lockWallpaperForeContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="4dp">
+
+        <ImageView
+            android:id="@+id/lockWallpaperFore"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <!-- Layer 1c-top (z = 5dp): 4-Layer Split Mode Top Hour Element (strictly ABOVE transparent subject) -->
+    <FrameLayout
+        android:id="@+id/lockClockHourContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="5dp"
+        android:visibility="gone">
+
+        <com.example.ui.lockscreen.GlassmorphicDepthClockView
+            android:id="@+id/lockHourClockView"
+            android:layout_width="wrap_content"
+            android:layout_height="168dp"
+            android:layout_gravity="top|center_horizontal" />
+    </FrameLayout>
+
+    <!-- Layer 1d (z = 5.5dp): Clock Edit Selection Borders & Resize Handles (ABOVE wave mask & Hour) -->
+    <FrameLayout
+        android:id="@+id/lockClockEditOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="5.5dp"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/lockClockEditFrameContainer"
+            android:layout_width="match_parent"
+            android:layout_height="268dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginHorizontal="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <View
+                android:id="@+id/lockClockEditFrame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/lock_clock_selection_frame"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:id="@+id/lockClockResizeHandle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|end"
+                android:clickable="true"
+                android:contentDescription="@string/lock_edit_clock_resize_cd"
+                android:focusable="true"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/edit_resize_handle_bottom_right" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <!-- 4-Layer Hour Edit Frame & Handle -->
+        <FrameLayout
+            android:id="@+id/lockHourEditFrameContainer"
+            android:layout_width="256dp"
+            android:layout_height="168dp"
+            android:layout_gravity="top|center_horizontal"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/lockHourEditFrame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/lock_clock_selection_frame" />
+
+            <FrameLayout
+                android:id="@+id/lockHourResizeHandle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|end"
+                android:clickable="true"
+                android:contentDescription="@string/lock_edit_hour_resize_cd"
+                android:focusable="true">
+
+                <View
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/edit_resize_handle_bottom_right" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <!-- 4-Layer Minute Edit Frame & Handle -->
+        <FrameLayout
+            android:id="@+id/lockMinuteEditFrameContainer"
+            android:layout_width="256dp"
+            android:layout_height="168dp"
+            android:layout_gravity="top|center_horizontal"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/lockMinuteEditFrame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/lock_clock_selection_frame" />
+
+            <FrameLayout
+                android:id="@+id/lockMinuteResizeHandle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|end"
+                android:clickable="true"
+                android:contentDescription="@string/lock_edit_minute_resize_cd"
+                android:focusable="true">
+
+                <View
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="4dp"
+                    android:background="@drawable/edit_resize_handle_bottom_right" />
+            </FrameLayout>
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- ================================================================ -->
+    <!-- LAYER 2 (z = 6dp): Bounded Notifications + Lower Widgets Row     -->
+    <!-- Ends mathematically >= 24dp ABOVE the Fingerprint Safe Zone      -->
+    <!-- ================================================================ -->
+    <FrameLayout
+        android:id="@+id/lockForegroundUi"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="6dp"
+        android:paddingHorizontal="18dp">
+
+        <!-- Edit Mode Canvas quick triggers (shown cleanly when sheet is collapsed) -->
+        <FrameLayout
+            android:id="@+id/lockEditCanvasControls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="168dp"
+            android:paddingHorizontal="12dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnLockToggleDepth"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/lock_edit_depth_toggle_cd"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_layers"
+                app:tint="@color/white" />
+
+            <FrameLayout
+                android:id="@+id/btnLockOpenSheet"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:clickable="true"
+                android:contentDescription="@string/lock_edit_open_sheet_cd"
+                android:focusable="true">
+
+                <View
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_glass_circle" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <!-- Dedicated bounded Notification Stack Container (strictly above lower widgets & fingerprint) -->
+        <ScrollView
+            android:id="@+id/lockNotificationStackContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="176dp"
+            android:clipToPadding="false"
+            android:fillViewport="false"
+            android:overScrollMode="ifContentScrolls"
+            android:paddingBottom="8dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <!-- Frosted Translucent Notification Pill Card -->
+                <LinearLayout
+                    android:id="@+id/lockNotificationCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginHorizontal="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:maxWidth="460dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
+
+                    <com.example.ui.glass.LiquidGlassIconView
+                        android:id="@+id/lockNotificationIcon"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/lockNotificationAppName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/lock_notification_app"
+                            android:textColor="@color/white"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/lockNotificationTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/lock_notification_title"
+                            android:textColor="@color/white"
+                            android:textSize="13.5sp" />
+
+                        <TextView
+                            android:id="@+id/lockNotificationBody"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="2"
+                            android:text="@string/lock_notification_body"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="12.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/lockNotificationTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top"
+                        android:text="@string/lock_notification_time"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Lower Widgets Row (Battery Card left + "hello" signature right), anchored cleanly above Bottom Dock -->
+        <LinearLayout
+            android:id="@+id/lockLowerWidgetsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="92dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/lockStatusWidgetsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/lockBatteryWidgetCard"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.05"
+                        android:background="@drawable/bg_glass_card"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_battery"
+                                app:tint="#F0F9FF" />
+
+                            <TextView
+                                android:id="@+id/lockBatteryPercentText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/white"
+                                android:textSize="13.5sp"
+                                tools:text="75%" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/lockBatteryDeviceText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/lock_battery_device_label"
+                            android:textColor="#E2F0FF"
+                            android:textSize="11.5sp" />
+
+                        <ProgressBar
+                            android:id="@+id/lockBatteryProgress"
+                            style="@android:style/Widget.ProgressBar.Horizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="4dp"
+                            android:layout_marginTop="6dp"
+                            android:max="100"
+                            android:progress="75"
+                            android:progressDrawable="@drawable/slider_track_bg" />
+                    </LinearLayout>
+
+                    <Space
+                        android:layout_width="12dp"
+                        android:layout_height="1dp" />
+
+                    <TextView
+                        android:id="@+id/lockGreetingSignature"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.95"
+                        android:fontFamily="serif-monospace"
+                        android:gravity="center"
+                        android:shadowColor="#660A192F"
+                        android:shadowDx="0"
+                        android:shadowDy="2"
+                        android:shadowRadius="6"
+                        android:text="@string/lock_greeting_hello"
+                        android:textColor="#F0F9FF"
+                        android:textSize="32sp"
+                        android:textStyle="italic|bold" />
+                </LinearLayout>
+
+                <!-- Remove badge on widgets row in Customize Mode -->
+                <ImageButton
+                    android:id="@+id/badgeRemoveLockWidgets"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|start"
+                    android:layout_marginStart="-12dp"
+                    android:layout_marginTop="-14dp"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/lock_edit_remove_shortcut_cd"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/edit_remove_badge"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ================================================================ -->
+    <!-- LAYER 3 (z = 8dp): Fixed Bottom Dock + Fingerprint Safe Zone     -->
+    <!-- Isolated sibling layer: Torch left | Fingerprint center | Camera -->
+    <!-- ================================================================ -->
+    <FrameLayout
+        android:id="@+id/lockBottomDockLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="8dp"
+        android:paddingHorizontal="18dp"
+        android:paddingBottom="14dp">
+
+        <!-- Interactive In-Display Fingerprint Scanner Zone (isolated from notifications) -->
+        <LinearLayout
+            android:id="@+id/lockFingerprintContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <com.example.ui.fingerprint.VirtualFingerprintView
+                android:id="@+id/lockFingerprintScanner"
+                android:layout_width="108dp"
+                android:layout_height="90dp"
+                android:contentDescription="@string/lock_fp_hold_hint" />
+
+            <TextView
+                android:id="@+id/lockFingerprintHintText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:fontFamily="sans-serif-medium"
+                android:shadowColor="#70000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="4"
+                android:text="@string/lock_fp_hold_hint"
+                android:textColor="#EBFFFFFF"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/btnLockSystemBiometric"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_glass_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/lock_biometric_prompt_btn"
+                android:textColor="#F0F9FF"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Clean Fallback Unlock Pill shown ONLY when In-Display Fingerprint is disabled -->
+        <TextView
+            android:id="@+id/btnLockFallbackUnlock"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="72dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingHorizontal="20dp"
+            android:text="@string/lock_swipe_unlock"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Bottom Quick-Action Row: Flashlight (Left) | Center Indicator / Color Dots | Camera (Right) -->
+        <LinearLayout
+            android:id="@+id/lockBottomShortcutsBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+
+            <FrameLayout
+                android:id="@+id/lockFlashlightSlot"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <ImageButton
+                    android:id="@+id/btnLockFlashlight"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/lock_flashlight_cd"
+                    android:padding="15dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_flashlight"
+                    app:tint="@color/white" />
+
+                <ImageButton
+                    android:id="@+id/badgeRemoveLockFlashlight"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|start"
+                    android:layout_marginStart="-14dp"
+                    android:layout_marginTop="-14dp"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/lock_edit_remove_shortcut_cd"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/edit_remove_badge"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="58dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/lockEditColorIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/lock_edit_color_label"
+                        android:textColor="@color/white"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="5dp"
+                            android:layout_height="5dp"
+                            android:layout_marginHorizontal="3dp"
+                            android:background="@drawable/bg_glass_circle" />
+
+                        <View
+                            android:layout_width="5dp"
+                            android:layout_height="5dp"
+                            android:layout_marginHorizontal="3dp"
+                            android:background="@drawable/bg_glass_circle" />
+
+                        <View
+                            android:layout_width="6dp"
+                            android:layout_height="6dp"
+                            android:layout_marginHorizontal="3dp"
+                            android:background="@drawable/bg_glass_circle_active_white" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnLockRestoreShortcuts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_glass_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/lock_edit_restore_shortcuts"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/lockBottomIndicator"
+                    android:layout_width="124dp"
+                    android:layout_height="5dp"
+                    android:layout_gravity="center|bottom"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/bg_glass_handle" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/lockCameraSlot"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <ImageButton
+                    android:id="@+id/btnLockCamera"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/lock_camera_cd"
+                    android:padding="15dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_camera"
+                    app:tint="@color/white" />
+
+                <ImageButton
+                    android:id="@+id/badgeRemoveLockCamera"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|start"
+                    android:layout_marginStart="-14dp"
+                    android:layout_marginTop="-14dp"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/lock_edit_remove_shortcut_cd"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/edit_remove_badge"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ================================================================ -->
+    <!-- LAYER 4 (z = 10dp): Collections Carousel Mode                    -->
+    <!-- ================================================================ -->
+    <FrameLayout
+        android:id="@+id/lockCollectionsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#DC050914"
+        android:clickable="true"
+        android:elevation="10dp"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="54dp"
+            android:paddingBottom="28dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:paddingHorizontal="20dp">
+
+                <TextView
+                    android:id="@+id/textLockCollectionsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.16"
+                    android:text="@string/lock_collections_title"
+                    android:textColor="#E2FFFFFF"
+                    android:textSize="13sp" />
+
+                <ImageButton
+                    android:id="@+id/btnLockCollectionsClose"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/lock_edit_done"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/white" />
+            </FrameLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerLockCollections"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="10dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingHorizontal="44dp" />
+
+            <!-- Pagination dots + '+' Add Preset Button -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/lockCollectionsDots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+
+                <ImageButton
+                    android:id="@+id/btnLockAddCollection"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/lock_collections_add_cd"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_plus"
+                    app:tint="@color/white" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnLockCustomize"
+                android:layout_width="176dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_glass_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_collections_customize"
+                android:textColor="@color/white"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ================================================================ -->
+    <!-- LAYER 5 (z = 11dp): Dark-Frosted Scrim Behind Open Editor Sheet  -->
+    <!-- ================================================================ -->
+    <View
+        android:id="@+id/lockEditorScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/lock_editor_scrim_bg"
+        android:clickable="true"
+        android:elevation="11dp"
+        android:focusable="true"
+        android:visibility="gone" />
+
+    <!-- ================================================================ -->
+    <!-- LAYER 6 (z = 14dp): Customize Top Bar & Font & Color Sheet       -->
+    <!-- ================================================================ -->
+    <FrameLayout
+        android:id="@+id/lockCustomizeTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:elevation="14dp"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btnLockEditCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="start|center_vertical"
+            android:background="@drawable/bg_glass_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:text="@string/lock_edit_cancel"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnLockEditDone"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="@drawable/bg_glass_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingHorizontal="20dp"
+            android:text="@string/lock_edit_done"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+    </FrameLayout>
+
+    <!-- Font & Color Frosted Bottom Sheet (flush bottom, dark frosted glass) -->
+    <LinearLayout
+        android:id="@+id/lockFontColorSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/lock_editor_sheet_bg"
+        android:clickable="true"
+        android:elevation="14dp"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <!-- Drag handle pill -->
+        <View
+            android:id="@+id/lockSheetDragHandle"
+            android:layout_width="38dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_glass_handle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnLockCycleWallpaper"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_circle"
+                android:clickable="true"
+                android:contentDescription="@string/wp_blue_silk_wave"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="◐"
+                android:textColor="@color/white"
+                android:textSize="17sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_font_color_title"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/btnLockSheetCollapse"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_glass_circle"
+                android:clickable="true"
+                android:contentDescription="@string/lock_edit_done"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="✕"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- "12" Font Preview Strip -->
+        <LinearLayout
+            android:id="@+id/lockFontCardsRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/cardLockFontCondensed"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-condensed"
+                android:gravity="center"
+                android:text="@string/lock_font_sample_12"
+                android:textColor="@color/white"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cardLockFontRounded"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_font_sample_12"
+                android:textColor="@color/white"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cardLockFontClassic"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif"
+                android:gravity="center"
+                android:text="@string/lock_font_sample_12"
+                android:textColor="@color/white"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cardLockFontSerif"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="serif"
+                android:gravity="center"
+                android:text="@string/lock_font_sample_12"
+                android:textColor="@color/white"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/cardLockFontMono"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="@string/lock_font_sample_12"
+                android:textColor="@color/white"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Depth Mode Switcher (3-Layer vs 4-Layer Split) -->
+        <LinearLayout
+            android:id="@+id/lockDepthModeRow"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_pill"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tabLockDepth3Layer"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_depth_mode_3"
+                android:textColor="@color/white"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/tabLockDepth4Layer"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_depth_mode_4"
+                android:textColor="#CCFFFFFF"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- Clock Size / Depth Slider (3-Layer Mode) -->
+        <com.example.ui.glass.LiquidGlassRulerSlider
+            android:id="@+id/sliderLockClockSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:lgStepSize="0.02"
+            app:lgValue="1.0"
+            app:lgValueFrom="0.45"
+            app:lgValueTo="1.45" />
+
+        <!-- Independent Hour & Minute Sliders (4-Layer Split Mode) -->
+        <LinearLayout
+            android:id="@+id/lockSplitSizeControlsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/labelLockHourSize"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/lock_hour_size_label"
+                    android:textColor="#E6FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnLockResetSplitPositions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="@string/lock_split_reset_positions"
+                    android:textColor="#93C5FD"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.example.ui.glass.LiquidGlassRulerSlider
+                android:id="@+id/sliderLockHourSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:lgStepSize="0.02"
+                app:lgValue="1.0"
+                app:lgValueFrom="0.55"
+                app:lgValueTo="1.85" />
+
+            <TextView
+                android:id="@+id/labelLockMinuteSize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/lock_minute_size_label"
+                android:textColor="#E6FFFFFF"
+                android:textSize="12sp" />
+
+            <com.example.ui.glass.LiquidGlassRulerSlider
+                android:id="@+id/sliderLockMinuteSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:lgStepSize="0.02"
+                app:lgValue="1.0"
+                app:lgValueFrom="0.45"
+                app:lgValueTo="1.85" />
+        </LinearLayout>
+
+        <!-- Color Swatches Row -->
+        <LinearLayout
+            android:id="@+id/containerLockColorSwatches"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <!-- Opacity / Intensity Slider -->
+        <com.example.ui.glass.LiquidGlassRulerSlider
+            android:id="@+id/sliderLockClockOpacity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:lgStepSize="0.02"
+            app:lgValue="0.90"
+            app:lgValueFrom="0.35"
+            app:lgValueTo="1.0" />
+
+        <!-- Glass | Solid Mode Toggle -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_pill"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tabLockClockGlass"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_style_glass"
+                android:textColor="@color/white"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:id="@+id/tabLockClockSolid"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_style_solid"
+                android:textColor="#CCFFFFFF"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

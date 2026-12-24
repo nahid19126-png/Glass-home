@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control Panel Edit Mode: sizes. 1 grid cell = min width x min height. -->
+<resources>
+    <!-- Tile body size (resize logic should snap to multiples of cell + gap) -->
+    <dimen name="edit_tile_min_width">76dp</dimen>
+    <dimen name="edit_tile_min_height">70dp</dimen>
+    <!-- Radius larger than half the short side => automatic pill shape -->
+    <dimen name="edit_tile_corner_radius">36dp</dimen>
+    <dimen name="edit_tile_rim_width">1.5dp</dimen>
+
+    <!-- Room around the body so overhanging badges/handle never clip -->
+    <dimen name="edit_tile_chrome_inset">7dp</dimen>
+    <dimen name="edit_tile_content_padding">0dp</dimen>
+
+    <!-- Remove badge (centered on top-left body corner) -->
+    <dimen name="edit_remove_badge_size">24dp</dimen>
+    <dimen name="edit_remove_badge_overhang">-4dp</dimen>
+    <dimen name="edit_remove_badge_minus_width">11dp</dimen>
+    <dimen name="edit_remove_badge_minus_height">2.2dp</dimen>
+
+    <!-- Edit pill -->
+    <dimen name="edit_badge_height">20dp</dimen>
+    <dimen name="edit_badge_padding_h">9dp</dimen>
+    <dimen name="edit_badge_corner_radius">10dp</dimen>
+    <dimen name="edit_badge_text_size">10.5sp</dimen>
+
+    <!-- Resize handle: 48dp touch target, crisp white corner arc -->
+    <dimen name="edit_resize_handle_touch">48dp</dimen>
+    <dimen name="edit_resize_handle_padding">8dp</dimen>
+    <dimen name="edit_resize_handle_overhang">-6dp</dimen>
+
+    <!-- Drag lift state (apply from code) -->
+    <dimen name="edit_tile_drag_elevation">16dp</dimen>
+    <item name="edit_tile_drag_scale" format="float" type="dimen">1.06</item>
+    <item name="edit_tile_drag_alpha" format="float" type="dimen">0.92</item>
+
+    <!-- Empty slot -->
+    <dimen name="edit_empty_slot_stroke_width">2dp</dimen>
+    <dimen name="edit_empty_slot_dash_width">8dp</dimen>
+    <dimen name="edit_empty_slot_dash_gap">6dp</dimen>
+    <dimen name="edit_empty_slot_plus_size">40dp</dimen>
+</resources>

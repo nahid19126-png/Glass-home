@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Red circle with white minus. Requires API 23+ for item width/height. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/edit_remove_badge_bg" />
+        </shape>
+    </item>
+    <item
+        android:width="@dimen/edit_remove_badge_minus_width"
+        android:height="@dimen/edit_remove_badge_minus_height"
+        android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/edit_remove_badge_glyph" />
+            <corners android:radius="2dp" />
+        </shape>
+    </item>
+</layer-list>

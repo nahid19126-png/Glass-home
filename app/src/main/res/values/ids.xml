@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="cpSliderOrientationToggleGroup" type="id" />
+    <item name="btnSliderOrientationP" type="id" />
+    <item name="btnSliderOrientationL" type="id" />
+    <item name="btnSliderRotate" type="id" />
+    <item name="cpEditTileInnerContainer" type="id" />
+</resources>

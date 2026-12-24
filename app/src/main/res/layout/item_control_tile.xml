@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:minHeight="62dp"
+    android:orientation="vertical"
+    android:paddingHorizontal="2dp"
+    android:paddingVertical="4dp">
+
+    <FrameLayout
+        android:id="@+id/tileIconContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <FrameLayout
+            android:id="@+id/tileIconCircle"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_glass_circle">
+
+            <ImageView
+                android:id="@+id/tileIconImage"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                tools:src="@drawable/ic_flashlight" />
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/btnTileRemove"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="top|start"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:contentDescription="@string/edit_tile_remove_desc"
+            android:elevation="6dp"
+            android:focusable="true"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tileLabelText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="#E6FFFFFF"
+        android:textSize="10.5sp"
+        tools:text="Flashlight" />
+
+</LinearLayout>

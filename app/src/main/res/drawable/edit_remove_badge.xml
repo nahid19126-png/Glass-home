@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frosted ice-mint circle with dark slate minus glyph + luminous glass rim -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/edit_remove_badge_bg" />
+            <stroke
+                android:width="1.2dp"
+                android:color="#F2FFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:width="@dimen/edit_remove_badge_minus_width"
+        android:height="@dimen/edit_remove_badge_minus_height"
+        android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/edit_remove_badge_glyph" />
+            <corners android:radius="2dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control Panel Edit Mode: colors. Change only here to re-skin. -->
+<resources>
+    <!-- Tile body (subtle glass backing so inner liquid glass pill/circle cards keep clean silhouette) -->
+    <color name="edit_tile_fill_top">#10FFFFFF</color>
+    <color name="edit_tile_fill_bottom">#080F172A</color>
+    <!-- Glass rim (subtle specular rim) -->
+    <color name="edit_tile_rim_top">#38FFFFFF</color>
+    <color name="edit_tile_rim_bottom">#22BAE6FD</color>
+    <!-- Remove (-) badge (frosted ice-mint circle with slate minus) -->
+    <color name="edit_remove_badge_bg">#EBDCF5EC</color>
+    <color name="edit_remove_badge_glyph">#FF0F172A</color>
+    <!-- Edit pill -->
+    <color name="edit_badge_bg">#551E293B</color>
+    <color name="edit_badge_text">#FFFFFFFF</color>
+    <!-- Resize handle -->
+    <color name="edit_resize_handle">#F2FFFFFF</color>
+    <!-- Empty slot (clean transparent space when idle; frosted drop highlight on hover) -->
+    <color name="edit_empty_slot_fill">#00000000</color>
+    <color name="edit_empty_slot_fill_hover">#36FFFFFF</color>
+    <color name="edit_empty_slot_stroke">#00000000</color>
+    <color name="edit_empty_slot_stroke_hover">#CCFFFFFF</color>
+    <color name="edit_empty_slot_plus">#EBFFFFFF</color>
+</resources>

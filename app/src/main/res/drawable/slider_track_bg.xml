@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Track: gray inactive pill + blue active pill (clipped by progress 0-100). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- slider_track_bg : inactive (remaining) track -->
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="7dp" />
+            <solid android:color="@color/lg_track_inactive" />
+            <size android:height="14dp" />
+        </shape>
+    </item>
+
+    <!-- slider_track_active : active progress track (driven by SeekBar.progress) -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="7dp" />
+                <solid android:color="@color/lg_track_active" />
+                <size android:height="14dp" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

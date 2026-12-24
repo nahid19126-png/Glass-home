@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Control Panel Edit Tile.
+  Z-order (back to front): drag_shadow, glass_overlay, content, edit badge,
+  remove badge, resize handle.
+  Padding = chrome inset, so the body is the padding box and overhanging
+  badges/handle sit in the padding (no clipping). Parent grid must also set
+  clipChildren="false" clipToPadding="false".
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edit_tile_root"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:minWidth="@dimen/edit_tile_min_width"
+    android:minHeight="@dimen/edit_tile_min_height"
+    android:padding="@dimen/edit_tile_chrome_inset"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:tag="edit_tile">
+
+    <!-- BIND (a): lifted/floating state. Code: visible + elevation
+         edit_tile_drag_elevation, scale edit_tile_drag_scale, alpha edit_tile_drag_alpha. -->
+    <View
+        android:id="@+id/edit_tile_drag_shadow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/edit_tile_glass_border"
+        android:alpha="0"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
+
+    <!-- Glass fill + rim. Passive: never handles touches. -->
+    <View
+        android:id="@+id/edit_tile_glass_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/edit_tile_glass_border"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+
+    <!-- BIND (a): hold-to-drag listener goes on edit_tile_root or this view.
+         Add the real control (slider, toggle, icon) as a child of this container.
+         Resize changes the root's LayoutParams; this view stretches with it. -->
+    <FrameLayout
+        android:id="@+id/edit_tile_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="@dimen/edit_tile_content_padding"
+        android:clipChildren="false"
+        android:clipToPadding="false" />
+
+    <!-- "Edit" pill, centered over the tile -->
+    <TextView
+        android:id="@+id/edit_tile_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/edit_badge_height"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:paddingStart="@dimen/edit_badge_padding_h"
+        android:paddingEnd="@dimen/edit_badge_padding_h"
+        android:background="@drawable/edit_tile_badge_bg"
+        android:text="@string/edit_tile_badge_label"
+        android:textColor="@color/edit_badge_text"
+        android:textSize="@dimen/edit_badge_text_size"
+        android:textStyle="bold"
+        android:clickable="false"
+        android:importantForAccessibility="no" />
+
+    <!-- Top-left (-) badge, centered on the body corner. BIND: click = remove tile. -->
+    <ImageView
+        android:id="@+id/edit_tile_remove_badge"
+        android:layout_width="@dimen/edit_remove_badge_size"
+        android:layout_height="@dimen/edit_remove_badge_size"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="@dimen/edit_remove_badge_overhang"
+        android:layout_marginTop="@dimen/edit_remove_badge_overhang"
+        android:src="@drawable/edit_remove_badge"
+        android:contentDescription="@string/edit_tile_remove_desc"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <!-- Bottom-right resize handle, separate sibling so it never starts a tile drag.
+         BIND (c): in its OnTouchListener call
+         parent.requestDisallowInterceptTouchEvent(true). -->
+    <ImageView
+        android:id="@+id/edit_tile_resize_handle"
+        android:layout_width="@dimen/edit_resize_handle_touch"
+        android:layout_height="@dimen/edit_resize_handle_touch"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/edit_resize_handle_overhang"
+        android:layout_marginBottom="@dimen/edit_resize_handle_overhang"
+        android:padding="@dimen/edit_resize_handle_padding"
+        android:src="@drawable/edit_resize_handle_bottom_right"
+        android:contentDescription="@string/edit_tile_resize_desc"
+        android:clickable="true"
+        android:focusable="true" />
+</FrameLayout>

@@ -1,0 +1,990 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.example.ui.controlpanel.ControlPanelOverlayLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/controlPanelRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#160B1528"
+    android:clickable="true"
+    android:elevation="36dp"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <!-- Top Chrome: Carrier/Network Status Strip + Dual-Page Pill Switcher (Control Panel <-> Notifications) -->
+    <LinearLayout
+        android:id="@+id/cpOverlayChromeContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/cpTopStatusStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/cpCarrierText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#F0FFFFFF"
+                android:textSize="12sp"
+                android:letterSpacing="0.04"
+                tools:text="GLASS 5G" />
+
+            <ImageView
+                android:id="@+id/cpStatusSleepIcon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/cp_status_sleep_cd"
+                android:src="@drawable/ic_dnd"
+                android:visibility="gone"
+                app:tint="#C4B5FD" />
+
+            <ImageView
+                android:id="@+id/cpStatusBluetoothIcon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/cp_status_bluetooth_cd"
+                android:src="@drawable/ic_bluetooth"
+                android:visibility="gone"
+                app:tint="#93C5FD" />
+
+            <ImageView
+                android:id="@+id/cpStatusWifiIcon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/cp_status_wifi_cd"
+                android:src="@drawable/ic_wifi"
+                android:visibility="gone"
+                app:tint="#F0FFFFFF" />
+
+            <ImageView
+                android:id="@+id/cpStatusMobileDataIcon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="4dp"
+                android:contentDescription="@string/cp_status_mobile_data_cd"
+                android:src="@drawable/ic_mobile_data"
+                android:visibility="gone"
+                app:tint="#6EE7B7" />
+
+            <TextView
+                android:id="@+id/cpNetworkBadgeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#F0FFFFFF"
+                android:textSize="12sp"
+                tools:text="LTE" />
+
+            <TextView
+                android:id="@+id/cpTopBatteryLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#E6FFFFFF"
+                android:textSize="11.5sp"
+                tools:text="84%" />
+        </LinearLayout>
+
+        <!-- Dual-Page Pill Switcher -->
+        <LinearLayout
+            android:id="@+id/cpPageSwitcherContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="4dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:padding="3dp">
+
+            <TextView
+                android:id="@+id/btnTabControlPanel"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/cp_tab_control_panel"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btnTabNotifications"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="@string/cp_tab_notifications"
+                android:textColor="#CCFFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Horizontal 2-Page Swipe Viewport -->
+        <com.example.ui.controlpanel.HorizontalSwipePagerLayout
+            android:id="@+id/cpPagerViewport"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="true">
+
+            <LinearLayout
+                android:id="@+id/cpPagerTrack"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="horizontal">
+
+                <!-- PAGE 0: CONTROL PANEL -->
+                <FrameLayout
+                    android:id="@+id/cpPageControlPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <LinearLayout
+                        android:id="@+id/controlPanelContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center_horizontal"
+                        android:clipChildren="true"
+                        android:clipToPadding="false"
+                        android:maxWidth="540dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="8dp">
+
+                        <!-- 1A. Normal Mode Header: Clock/Date + Battery + Lock/Edit/Settings/Close -->
+                        <LinearLayout
+                            android:id="@+id/cpNormalHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/cpClockText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/white"
+                                android:textSize="22sp"
+                                tools:text="6:18" />
+
+                            <TextView
+                                android:id="@+id/cpDateText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:textColor="#E0FFFFFF"
+                                android:textSize="13sp"
+                                tools:text="Thu, 11 Jun" />
+
+                            <LinearLayout
+                                android:id="@+id/cpBatteryPill"
+                                android:layout_width="wrap_content"
+                                android:layout_height="26dp"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_glass_pill"
+                                android:gravity="center"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="9dp">
+
+                                <ImageView
+                                    android:id="@+id/cpBatteryPillIcon"
+                                    android:layout_width="13dp"
+                                    android:layout_height="13dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_battery"
+                                    app:tint="@color/white" />
+
+                                <TextView
+                                    android:id="@+id/cpBatteryText"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="4dp"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:textColor="@color/white"
+                                    android:textSize="11sp"
+                                    tools:text="84%" />
+                            </LinearLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <ImageButton
+                                android:id="@+id/btnCpLockScreen"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/home_lock_cd"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_lock"
+                                app:tint="@color/white" />
+
+                            <ImageButton
+                                android:id="@+id/btnCpEdit"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/cp_edit_panel_cd"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_edit"
+                                app:tint="@color/white" />
+
+                            <ImageButton
+                                android:id="@+id/btnCpLauncherSettings"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/open_launcher_settings_cd"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_settings"
+                                app:tint="@color/white" />
+
+                            <ImageButton
+                                android:id="@+id/btnCpClose"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/cp_close_cd"
+                                android:padding="11dp"
+                                android:src="@drawable/ic_close"
+                                app:tint="@color/white" />
+                        </LinearLayout>
+
+                        <!-- 1B. Edit Mode Header: [<] Edit | [Settings] [Reset] + Subtitle -->
+                        <LinearLayout
+                            android:id="@+id/cpEditHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="48dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageButton
+                                    android:id="@+id/btnCpEditDone"
+                                    android:layout_width="44dp"
+                                    android:layout_height="44dp"
+                                    android:clickable="true"
+                                    android:contentDescription="@string/cp_done"
+                                    android:focusable="true"
+                                    android:padding="12dp"
+                                    android:src="@drawable/ic_back_arrow"
+                                    app:tint="@color/white" />
+
+                                <TextView
+                                    android:id="@+id/cpPanelSettingsTitle"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/cp_panel_settings"
+                                    android:textColor="@color/white"
+                                    android:textSize="19sp"
+                                    android:textStyle="bold" />
+
+                                <ImageButton
+                                    android:id="@+id/btnCpPanelSettingsGear"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_marginEnd="8dp"
+                                    android:contentDescription="@string/control_panel_settings_title"
+                                    android:padding="10dp"
+                                    android:src="@drawable/ic_settings"
+                                    app:tint="@color/white" />
+
+                                <TextView
+                                    android:id="@+id/btnCpEditReset"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="36dp"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:gravity="center"
+                                    android:paddingHorizontal="18dp"
+                                    android:text="@string/cp_reset_panel_layout"
+                                    android:textColor="@color/white"
+                                    android:textSize="13.5sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/cpEditSubtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center"
+                                android:text="@string/cp_edit_subtitle"
+                                android:textColor="#EDF8FAFC"
+                                android:textSize="13.5sp" />
+                        </LinearLayout>
+
+                        <!-- Contextual Permission Helper Banner (only shown on demand when needed) -->
+                        <LinearLayout
+                            android:id="@+id/cpPermissionBanner"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_glass_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/cpPermissionText"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textColor="@color/white"
+                                android:textSize="12sp"
+                                tools:text="@string/cp_write_settings_prompt" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCpGrantPermission"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="10dp"
+                                android:text="@string/cp_grant_access"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- 2. Modular Drag-and-Drop & Resizable Dark Liquid Glass Control Grid -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/cpModulesRecycler"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:clipChildren="true"
+                            android:clipToPadding="false"
+                            android:overScrollMode="never"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="14dp" />
+
+                        <!-- In-Panel Live Glass Tuning Drawer (toggled during Edit Mode) -->
+                        <LinearLayout
+                            android:id="@+id/cpGlassTuningPanel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/labelCpGlassOpacity"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/cp_glass_tuning_opacity"
+                                android:textColor="@color/white"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.slider.Slider
+                                android:id="@+id/sliderCpGlassOpacity"
+                                android:layout_width="match_parent"
+                                android:layout_height="34dp"
+                                android:stepSize="0.05"
+                                android:valueFrom="0.10"
+                                android:valueTo="0.90" />
+
+                            <TextView
+                                android:id="@+id/labelCpGlassGlow"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/cp_glass_tuning_glow"
+                                android:textColor="@color/white"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.slider.Slider
+                                android:id="@+id/sliderCpGlassGlow"
+                                android:layout_width="match_parent"
+                                android:layout_height="34dp"
+                                android:stepSize="0.05"
+                                android:valueFrom="0.20"
+                                android:valueTo="1.00" />
+
+                            <TextView
+                                android:id="@+id/labelCpGlassBlur"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/cp_glass_tuning_blur"
+                                android:textColor="@color/white"
+                                android:textSize="12sp" />
+
+                            <com.google.android.material.slider.Slider
+                                android:id="@+id/sliderCpGlassBlur"
+                                android:layout_width="match_parent"
+                                android:layout_height="34dp"
+                                android:stepSize="2.0"
+                                android:valueFrom="0.0"
+                                android:valueTo="36.0" />
+                        </LinearLayout>
+
+                        <!-- 3. Edit Mode Footer: Add pill & Glass Style Tuning -->
+                        <LinearLayout
+                            android:id="@+id/cpEditFooterRow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginBottom="4dp"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/btnCpAddControl"
+                                android:layout_width="wrap_content"
+                                android:layout_height="44dp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="sans-serif-medium"
+                                android:gravity="center"
+                                android:minWidth="106dp"
+                                android:paddingHorizontal="28dp"
+                                android:text="@string/cp_add_control"
+                                android:textColor="@color/white"
+                                android:textSize="14.5sp"
+                                android:textStyle="bold"
+                                android:visibility="gone" />
+
+                            <TextView
+                                android:id="@+id/btnCpGlassTuning"
+                                android:layout_width="wrap_content"
+                                android:layout_height="44dp"
+                                android:layout_marginStart="8dp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="sans-serif-medium"
+                                android:gravity="center"
+                                android:paddingHorizontal="18dp"
+                                android:text="@string/cp_glass_tuning_btn"
+                                android:textColor="@color/white"
+                                android:textSize="13.5sp"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+                        <!-- 4. Bottom Collapse Handle -->
+                        <FrameLayout
+                            android:id="@+id/cpBottomHandle"
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:clickable="true"
+                            android:contentDescription="@string/cp_close_cd"
+                            android:focusable="true">
+
+                            <View
+                                android:layout_width="48dp"
+                                android:layout_height="5dp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/bg_glass_handle" />
+                        </FrameLayout>
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- PAGE 1: GLASSMORPHIC NOTIFICATION CENTER (34461.jpg style) -->
+                <FrameLayout
+                    android:id="@+id/notificationCenterPage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <LinearLayout
+                        android:id="@+id/notificationCenterContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center_horizontal"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:maxWidth="540dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="18dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="10dp">
+
+                        <!-- Date & Motto Tagline -->
+                        <TextView
+                            android:id="@+id/notifDateTaglineText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:textColor="@color/white"
+                            android:textSize="17sp"
+                            tools:text="Tue 6  Either I win or I learn." />
+
+                        <!-- Stylized Stencil Digital Clock (20:11 style) -->
+                        <com.example.ui.notifications.NotificationStencilClockView
+                            android:id="@+id/notifStencilClock"
+                            android:layout_width="match_parent"
+                            android:layout_height="84dp"
+                            android:layout_marginTop="2dp" />
+
+                        <!-- Dual Telemetry Row: Battery % + Progress Bar (left) & Mini Sparkline Trend (right) -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:baselineAligned="false"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="14dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:layout_width="14dp"
+                                        android:layout_height="14dp"
+                                        android:contentDescription="@null"
+                                        android:src="@drawable/ic_battery"
+                                        app:tint="@color/white" />
+
+                                    <TextView
+                                        android:id="@+id/notifBatteryPercentText"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="5dp"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:textColor="@color/white"
+                                        android:textSize="14.5sp"
+                                        tools:text="29%" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/notifOwnerStatusText"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:textColor="#D8E2E8F0"
+                                    android:textSize="12sp"
+                                    tools:text="Glass Home • Normal" />
+
+                                <FrameLayout
+                                    android:id="@+id/notifBatteryTrack"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="6dp"
+                                    android:layout_marginTop="6dp"
+                                    android:background="@drawable/bg_glass_handle">
+
+                                    <View
+                                        android:id="@+id/notifBatteryFill"
+                                        android:layout_width="60dp"
+                                        android:layout_height="match_parent" />
+                                </FrameLayout>
+                            </LinearLayout>
+
+                            <com.example.ui.notifications.MiniTrendSparklineView
+                                android:id="@+id/notifTrendSparkline"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+
+                        <!-- Notification Center Header + Clear + Circular Frosted Dismiss X -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginBottom="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/notifHeaderTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif"
+                                android:text="@string/notif_center_title"
+                                android:textColor="@color/white"
+                                android:textSize="22sp" />
+
+                            <TextView
+                                android:id="@+id/btnNotifClearAll"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="8dp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="sans-serif-medium"
+                                android:gravity="center"
+                                android:paddingHorizontal="12dp"
+                                android:text="@string/notif_center_clear_all"
+                                android:textColor="@color/white"
+                                android:textSize="12sp" />
+
+                            <ImageButton
+                                android:id="@+id/btnNotifClose"
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:contentDescription="@string/notif_center_close_cd"
+                                android:padding="9dp"
+                                android:src="@drawable/ic_close"
+                                app:tint="@color/white" />
+                        </LinearLayout>
+
+                        <!-- Optional System Notification Listener Access Banner -->
+                        <LinearLayout
+                            android:id="@+id/notifAccessBanner"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/notif_center_permission_title"
+                                    android:textColor="@color/white"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@string/notif_center_permission_desc"
+                                    android:textColor="#CCFFFFFF"
+                                    android:textSize="11.5sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/btnNotifEnableAccess"
+                                android:layout_width="wrap_content"
+                                android:layout_height="34dp"
+                                android:layout_marginStart="10dp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="sans-serif-medium"
+                                android:gravity="center"
+                                android:paddingHorizontal="14dp"
+                                android:text="@string/notif_center_permission_btn"
+                                android:textColor="@color/white"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Stacked Frosted Glass Notification Cards List -->
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
+                            android:clipChildren="false"
+                            android:clipToPadding="false">
+
+                            <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/notifRecyclerView"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:clipChildren="false"
+                                android:clipToPadding="false"
+                                android:overScrollMode="never" />
+
+                            <LinearLayout
+                                android:id="@+id/notifEmptyState"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="20dp"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/notif_center_empty_title"
+                                    android:textColor="@color/white"
+                                    android:textSize="16sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:gravity="center"
+                                    android:text="@string/notif_center_empty_desc"
+                                    android:textColor="#B8E2E8F0"
+                                    android:textSize="12.5sp" />
+                            </LinearLayout>
+                        </FrameLayout>
+
+                        <!-- Bottom Quick Actions: Flashlight Circle | Focus/DND Pill | Camera Circle -->
+                        <LinearLayout
+                            android:id="@+id/notifBottomActionsRow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="8dp">
+
+                            <ImageButton
+                                android:id="@+id/btnNotifFlashlight"
+                                android:layout_width="50dp"
+                                android:layout_height="50dp"
+                                android:contentDescription="@string/lock_flashlight_cd"
+                                android:padding="13dp"
+                                android:src="@drawable/ic_flashlight"
+                                app:tint="@color/white" />
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <LinearLayout
+                                android:id="@+id/btnNotifFocusPill"
+                                android:layout_width="wrap_content"
+                                android:layout_height="38dp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="16dp">
+
+                                <ImageView
+                                    android:layout_width="15dp"
+                                    android:layout_height="15dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_dnd"
+                                    app:tint="@color/white" />
+
+                                <TextView
+                                    android:id="@+id/notifFocusLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/notif_center_focus_pill"
+                                    android:textColor="@color/white"
+                                    android:textSize="13.5sp" />
+                            </LinearLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <ImageButton
+                                android:id="@+id/btnNotifCamera"
+                                android:layout_width="50dp"
+                                android:layout_height="50dp"
+                                android:contentDescription="@string/lock_camera_cd"
+                                android:padding="13dp"
+                                android:src="@drawable/ic_camera"
+                                app:tint="@color/white" />
+                        </LinearLayout>
+
+                        <!-- Bottom Home Gesture Pill -->
+                        <FrameLayout
+                            android:id="@+id/notifBottomHandle"
+                            android:layout_width="match_parent"
+                            android:layout_height="22dp"
+                            android:layout_marginTop="4dp"
+                            android:clickable="true"
+                            android:contentDescription="@string/notif_center_close_cd"
+                            android:focusable="true">
+
+                            <View
+                                android:layout_width="116dp"
+                                android:layout_height="4dp"
+                                android:layout_gravity="center"
+                                android:background="@drawable/bg_glass_handle" />
+                        </FrameLayout>
+                    </LinearLayout>
+                </FrameLayout>
+            </LinearLayout>
+        </com.example.ui.controlpanel.HorizontalSwipePagerLayout>
+    </LinearLayout>
+
+    <!-- Frosted Liquid Glass 2-Column Add/Manage Controls Overlay -->
+    <FrameLayout
+        android:id="@+id/cpAddControlOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#260B1528"
+        android:clickable="true"
+        android:elevation="40dp"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:maxWidth="540dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnCloseAddControl"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@string/cp_close_cd"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_back_arrow"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/cp_add_control_title"
+                    android:textColor="@color/white"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnCpResetPanelLayout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="18dp"
+                    android:text="@string/cp_reset_panel_layout"
+                    android:textColor="@color/white"
+                    android:textSize="13.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:text="@string/cp_edit_subtitle"
+                android:textColor="#EDF8FAFC"
+                android:textSize="13.5sp" />
+
+            <LinearLayout
+                android:id="@+id/cpAddControlCard"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp">
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never">
+
+                    <LinearLayout
+                        android:id="@+id/cpAddControlList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:orientation="vertical"
+                        android:paddingTop="6dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp" />
+                </ScrollView>
+
+                <TextView
+                    android:id="@+id/btnDoneAddControl"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:text="@string/cp_done"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Frosted Dark Glass Detail Popup Overlay (Wi-Fi, Mobile Data, Bluetooth, Hotspot, Long-press tiles) -->
+    <include
+        android:id="@+id/cpDetailPopupInclude"
+        layout="@layout/view_control_detail_popup" />
+
+</com.example.ui.controlpanel.ControlPanelOverlayLayout>

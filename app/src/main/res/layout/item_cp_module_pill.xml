@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="5dp">
+
+    <FrameLayout
+        android:id="@+id/moduleSurfaceFrame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/modulePillCard"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Left Icon Zone: Tapping in Expanded Bar (>=3 cols) toggles in place -->
+            <FrameLayout
+                android:id="@+id/modulePillIconZone"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:clickable="true"
+                android:focusable="true"
+                android:minWidth="52dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="8dp">
+
+                <FrameLayout
+                    android:id="@+id/modulePillIconBg"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center">
+
+                    <ImageView
+                        android:id="@+id/modulePillIcon"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        app:tint="@color/white"
+                        tools:src="@drawable/ic_wifi" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Subtle vertical glass divider shown in Expanded Split Bar mode (spanCols >= 3) -->
+            <View
+                android:id="@+id/modulePillBarDivider"
+                android:layout_width="1dp"
+                android:layout_height="28dp"
+                android:background="#38FFFFFF"
+                android:visibility="gone" />
+
+            <!-- Right Bar Zone: Tapping in Expanded Bar (>=3 cols) opens Frosted Detail Popup -->
+            <LinearLayout
+                android:id="@+id/modulePillBarZone"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/modulePillTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:textColor="@color/white"
+                        android:textSize="13.5sp"
+                        tools:text="Wi-Fi" />
+
+                    <TextView
+                        android:id="@+id/modulePillSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="#C2E2E8F0"
+                        android:textSize="11sp"
+                        tools:text="On" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/modulePillBarActionHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_glass_pill"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="9dp"
+                    android:text="@string/cp_bar_details_hint"
+                    android:textColor="@color/white"
+                    android:textSize="10.5sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnModuleRemove"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|start"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/cp_remove_control_cd"
+            android:elevation="8dp"
+            android:padding="2dp"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/moduleResizeHandle"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="bottom|end"
+            android:contentDescription="@string/cp_resize_control_cd"
+            android:elevation="8dp"
+            android:padding="2dp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</FrameLayout>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control Panel Edit Mode: colors. Change only here to re-skin. -->
+<resources>
+    <!-- Tile body (dark glass) -->
+    <color name="edit_tile_fill_top">#E62A2C31</color>
+    <color name="edit_tile_fill_bottom">#E61B1C20</color>
+    <!-- Glass rim (light edge seen in reference) -->
+    <color name="edit_tile_rim_top">#F2FFFFFF</color>
+    <color name="edit_tile_rim_bottom">#99FFFFFF</color>
+    <!-- Remove (-) badge -->
+    <color name="edit_remove_badge_bg">#FFFF3B30</color>
+    <color name="edit_remove_badge_glyph">#FFFFFFFF</color>
+    <!-- Edit pill -->
+    <color name="edit_badge_bg">#CC1C1C1E</color>
+    <color name="edit_badge_text">#FFFFFFFF</color>
+    <!-- Resize handle -->
+    <color name="edit_resize_handle">#FFFFFFFF</color>
+    <!-- Empty slot (drop target) -->
+    <color name="edit_empty_slot_fill">#1FFFFFFF</color>
+    <color name="edit_empty_slot_fill_hover">#40FFFFFF</color>
+    <color name="edit_empty_slot_stroke">#80FFFFFF</color>
+    <color name="edit_empty_slot_stroke_hover">#FFFFFFFF</color>
+    <color name="edit_empty_slot_plus">#E6FFFFFF</color>
+</resources>

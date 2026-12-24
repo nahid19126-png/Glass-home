@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#090F1E">
+
+    <TextureView
+        android:id="@+id/cameraPreviewTexture"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Brief shutter flash indicator -->
+    <View
+        android:id="@+id/cameraCaptureFlash"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="#CCFFFFFF"
+        android:visibility="gone" />
+
+    <!-- Bottom Camera Glass Controls -->
+    <LinearLayout
+        android:id="@+id/cameraControlsBar"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_gravity="bottom"
+        android:background="#40050A14"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <ImageButton
+            android:id="@+id/btnCameraFlip"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_glass_circle"
+            android:contentDescription="@string/camera_flip_cd"
+            android:padding="12dp"
+            android:src="@drawable/ic_flip_camera"
+            app:tint="@color/white" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <FrameLayout
+            android:id="@+id/btnCameraShutter"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:background="@drawable/bg_glass_circle_active_white"
+            android:clickable="true"
+            android:contentDescription="@string/camera_capture_cd"
+            android:focusable="true">
+
+            <View
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_glass_circle" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnCameraSystem"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_glass_circle"
+            android:contentDescription="@string/camera_open_system"
+            android:padding="12dp"
+            android:src="@drawable/ic_camera"
+            app:tint="@color/white" />
+    </LinearLayout>
+
+    <!-- Permission Prompt Overlay when CAMERA runtime permission is not yet granted -->
+    <LinearLayout
+        android:id="@+id/cameraPermissionGate"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#CC090F1E"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_camera"
+            app:tint="#7CE8FF" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/camera_permission_rationale"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btnCameraEnablePermission"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_glass_circle_active_blue"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/camera_enable_permission"
+            android:textColor="@color/white"
+            android:textSize="13.5sp" />
+
+        <TextView
+            android:id="@+id/btnCameraOpenSystem"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_glass_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/camera_open_system"
+            android:textColor="#BAE6FD"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+</FrameLayout>

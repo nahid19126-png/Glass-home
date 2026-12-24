@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty slot background. Drop-hover feedback: call view.setActivated(true)
+     on DragEvent.ACTION_DRAG_ENTERED and false on EXITED / ENDED / DROP. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <inset android:inset="@dimen/edit_tile_chrome_inset">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/edit_empty_slot_fill_hover" />
+                <stroke
+                    android:width="1.5dp"
+                    android:color="@color/edit_empty_slot_stroke_hover" />
+                <corners android:radius="@dimen/edit_tile_corner_radius" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:inset="@dimen/edit_tile_chrome_inset">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/edit_empty_slot_fill" />
+                <corners android:radius="@dimen/edit_tile_corner_radius" />
+            </shape>
+        </inset>
+    </item>
+</selector>

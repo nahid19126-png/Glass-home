@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassmorphic tile: dark translucent fill + light rim.
+     Used by edit_tile_glass_overlay and edit_tile_drag_shadow. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/edit_tile_fill_top"
+                android:endColor="@color/edit_tile_fill_bottom" />
+            <corners android:radius="@dimen/edit_tile_corner_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke
+                android:width="@dimen/edit_tile_rim_width"
+                android:color="@color/edit_tile_rim_top" />
+            <corners android:radius="@dimen/edit_tile_corner_radius" />
+        </shape>
+    </item>
+</layer-list>

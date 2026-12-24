@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_tile_badge_label">Edit</string>
+    <string name="edit_tile_remove_desc">Remove control</string>
+    <string name="edit_tile_resize_desc">Resize control</string>
+    <string name="edit_empty_slot_desc">Empty slot. Drop a control here</string>
+</resources>

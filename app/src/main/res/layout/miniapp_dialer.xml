@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Number Display Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_popup_control_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <TextView
+            android:id="@+id/dialerNumberText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="start"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:hint="@string/dialer_enter_number"
+            android:maxLines="1"
+            android:textColor="@color/white"
+            android:textColorHint="#B8CBD5E1"
+            android:textSize="20sp"
+            tools:text="555-0192" />
+
+        <ImageButton
+            android:id="@+id/btnDialerBackspace"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/dialer_clear"
+            android:padding="8dp"
+            android:src="@drawable/ic_close"
+            app:tint="#F1F5F9" />
+    </LinearLayout>
+
+    <!-- 3x4 Keypad -->
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:columnCount="3"
+        android:rowCount="4">
+
+        <TextView android:id="@+id/dialKey1" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="1" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey2" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="2" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey3" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="3" android:textColor="@color/white" android:textSize="18sp" />
+
+        <TextView android:id="@+id/dialKey4" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="4" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey5" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="5" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey6" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="6" android:textColor="@color/white" android:textSize="18sp" />
+
+        <TextView android:id="@+id/dialKey7" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="7" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey8" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="8" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey9" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="9" android:textColor="@color/white" android:textSize="18sp" />
+
+        <TextView android:id="@+id/dialKeyStar" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="*" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKey0" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="0" android:textColor="@color/white" android:textSize="18sp" />
+        <TextView android:id="@+id/dialKeyHash" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_margin="4dp" android:layout_rowWeight="1" android:background="@drawable/bg_popup_control_pill" android:clickable="true" android:focusable="true" android:fontFamily="sans-serif-medium" android:gravity="center" android:text="#" android:textColor="@color/white" android:textSize="18sp" />
+    </GridLayout>
+
+    <!-- Call Pill Button -->
+    <LinearLayout
+        android:id="@+id/btnDialerCall"
+        android:layout_width="160dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_glass_circle_active_blue"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_phone"
+            app:tint="@color/white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/dialer_call"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+</LinearLayout>

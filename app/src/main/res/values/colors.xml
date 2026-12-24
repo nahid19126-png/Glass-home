@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Liquid Glass & Material 3 Dark/Aurora Palette -->
+    <color name="glass_primary">#4D8BFF</color>
+    <color name="glass_primary_container">#1A3C8F</color>
+    <color name="glass_on_primary">#FFFFFF</color>
+    <color name="glass_secondary">#7CE8FF</color>
+    <color name="glass_tertiary">#C38FFF</color>
+
+    <color name="glass_surface_dark">#0D111E</color>
+    <color name="glass_surface_elevated">#182034</color>
+    <color name="glass_surface_card">#222B42</color>
+    <color name="glass_outline">#3B4B6B</color>
+    <color name="glass_text_primary">#F4F7FF</color>
+    <color name="glass_text_secondary">#B2C0DB</color>
+
+    <!-- Translucent Glass Overlay Tokens -->
+    <color name="glass_fill_light">#2BFFFFFF</color>
+    <color name="glass_fill_medium">#38FFFFFF</color>
+    <color name="glass_fill_dark">#520B1020</color>
+    <color name="glass_stroke_specular">#59FFFFFF</color>
+    <color name="glass_stroke_subtle">#2EFFFFFF</color>
+
+    <!-- Active Control Tile Accents -->
+    <color name="tile_active_blue">#2563EB</color>
+    <color name="tile_active_cyan">#06B6D4</color>
+    <color name="tile_active_amber">#F59E0B</color>
+    <color name="tile_active_violet">#8B5CF6</color>
+    <color name="tile_active_emerald">#10B981</color>
+    <color name="tile_active_white">#EBFFFFFF</color>
+    <color name="tile_active_icon_dark">#101626</color>
+
+    <!-- Glass Tint Swatches for Customization -->
+    <color name="tint_frost_white">#FFFFFF</color>
+    <color name="tint_arctic_cyan">#7CE8FF</color>
+    <color name="tint_royal_cobalt">#4D8BFF</color>
+    <color name="tint_aurora_violet">#B68CFF</color>
+    <color name="tint_rose_quartz">#FF8AB8</color>
+    <color name="tint_smoked_obsidian">#1C2438</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

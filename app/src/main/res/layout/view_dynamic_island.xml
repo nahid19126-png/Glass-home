@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dynamicIslandRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:elevation="34dp">
+
+    <LinearLayout
+        android:id="@+id/dynamicIslandPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:clickable="true"
+        android:clipChildren="true"
+        android:clipToOutline="true"
+        android:contentDescription="@string/di_pill_cd"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp">
+
+        <!-- 1. Dormant Camera-Cutout Pill -->
+        <LinearLayout
+            android:id="@+id/dormantGroup"
+            android:layout_width="112dp"
+            android:layout_height="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/dormantCameraRing"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginStart="4dp" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <View
+                android:id="@+id/dormantStatusDot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginEnd="4dp" />
+        </LinearLayout>
+
+        <!-- 2. Compact Music Pill (34463 style) -->
+        <LinearLayout
+            android:id="@+id/compactMusicGroup"
+            android:layout_width="218dp"
+            android:layout_height="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.example.ui.island.DynamicIslandEqualizerView
+                android:id="@+id/compactMusicEq"
+                android:layout_width="16dp"
+                android:layout_height="14dp" />
+
+            <TextView
+                android:id="@+id/compactMusicTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                tools:text="00:51" />
+
+            <FrameLayout
+                android:id="@+id/compactMusicSourceBadge"
+                android:layout_width="22dp"
+                android:layout_height="22dp">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_spotify_wave" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 3. Compact Video Recording Pill (34464 style) -->
+        <LinearLayout
+            android:id="@+id/compactVideoRecGroup"
+            android:layout_width="210dp"
+            android:layout_height="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/compactVideoDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp" />
+
+            <TextView
+                android:id="@+id/compactVideoLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.04"
+                android:maxLines="1"
+                android:text="@string/di_rec_short"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_videocam"
+                app:tint="@color/white" />
+        </LinearLayout>
+
+        <!-- 4. Compact Voice Recording Pill (34465 style) -->
+        <LinearLayout
+            android:id="@+id/compactVoiceRecGroup"
+            android:layout_width="216dp"
+            android:layout_height="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/compactVoiceDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp" />
+
+            <TextView
+                android:id="@+id/compactVoiceTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                tools:text="00:03" />
+
+            <ImageView
+                android:id="@+id/compactVoiceMicIcon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_mic"
+                app:tint="@color/white" />
+
+            <FrameLayout
+                android:id="@+id/compactVoiceBadge"
+                android:layout_width="22dp"
+                android:layout_height="22dp">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_camera"
+                    app:tint="@color/white" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 5. Compact Timer Pill (34462 style) -->
+        <LinearLayout
+            android:id="@+id/compactTimerGroup"
+            android:layout_width="234dp"
+            android:layout_height="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:id="@+id/compactTimerIconBadge"
+                android:layout_width="22dp"
+                android:layout_height="22dp">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_alarm"
+                    app:tint="@color/white" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/compactTimerTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="12.5sp"
+                tools:text="Focus Timer" />
+
+            <TextView
+                android:id="@+id/compactTimerCountdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:textColor="#FDBA74"
+                android:textSize="12sp"
+                tools:text="03:27" />
+
+            <com.example.ui.island.DynamicIslandProgressRingView
+                android:id="@+id/compactTimerRing"
+                android:layout_width="22dp"
+                android:layout_height="22dp" />
+        </LinearLayout>
+
+        <!-- 6. Compact System Alert Pill (34466 style) -->
+        <LinearLayout
+            android:id="@+id/compactAlertGroup"
+            android:layout_width="224dp"
+            android:layout_height="26dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/compactAlertIcon"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_earbuds" />
+
+            <TextView
+                android:id="@+id/compactAlertTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                tools:text="Low Battery" />
+
+            <TextView
+                android:id="@+id/compactAlertBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:textColor="#EF4444"
+                android:textSize="13sp"
+                tools:text="20%" />
+
+            <com.example.ui.island.DynamicIslandBatteryView
+                android:id="@+id/compactAlertBattery"
+                android:layout_width="24dp"
+                android:layout_height="13dp"
+                android:visibility="gone" />
+
+            <com.example.ui.island.DynamicIslandProgressRingView
+                android:id="@+id/compactAlertRing"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- 7. Expanded Music Player Pill (34463 style) -->
+        <LinearLayout
+            android:id="@+id/expandedMusicGroup"
+            android:layout_width="342dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:id="@+id/expandedMusicArtFrame"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:clipToOutline="true">
+
+                <ImageView
+                    android:id="@+id/expandedMusicArtImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/di_album_art_cd"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_music_note" />
+            </FrameLayout>
+
+            <com.example.ui.island.DynamicIslandEqualizerView
+                android:id="@+id/expandedMusicEq"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="10dp" />
+
+            <TextView
+                android:id="@+id/expandedMusicTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                tools:text="00:51" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/expandedMusicTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:textColor="@color/white"
+                    android:textSize="14.5sp"
+                    tools:text="Blinding Lights" />
+
+                <TextView
+                    android:id="@+id/expandedMusicArtist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#9CA3AF"
+                    android:textSize="12sp"
+                    tools:text="The Weeknd" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnExpandedMusicPlayPause"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/cp_play_pause_cd"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
+                app:tint="@color/white" />
+
+            <ImageButton
+                android:id="@+id/btnExpandedMusicSource"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/cp_output_cd"
+                android:padding="11dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_spotify_wave" />
+        </LinearLayout>
+
+        <!-- 8. Expanded Video Recording Pill (34464 style) -->
+        <LinearLayout
+            android:id="@+id/expandedVideoRecGroup"
+            android:layout_width="342dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/expandedVideoDot"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginStart="4dp" />
+
+            <TextView
+                android:id="@+id/expandedVideoElapsed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/white"
+                android:textSize="14.5sp"
+                tools:text="00:02:13" />
+
+            <com.example.ui.island.DynamicIslandZoomRulerView
+                android:id="@+id/expandedVideoZoomRuler"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:contentDescription="@string/di_zoom_step_cd"
+                android:focusable="true" />
+
+            <ImageButton
+                android:id="@+id/btnExpandedVideoPause"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/di_pause_resume_cd"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
+                app:tint="@color/white" />
+
+            <ImageButton
+                android:id="@+id/btnExpandedVideoStop"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/di_stop_cd"
+                android:padding="13dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_stop_square" />
+        </LinearLayout>
+
+        <!-- 9. Expanded Timer / Live Progress Card (34462 style) -->
+        <LinearLayout
+            android:id="@+id/expandedTimerGroup"
+            android:layout_width="336dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="6dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/expandedTimerTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#EBFFFFFF"
+                android:textSize="13sp"
+                tools:text="Making your coffee now …" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/di_timer_prefix"
+                        android:textColor="#B8C2D4"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/expandedTimerCountdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-light"
+                        android:fontFeatureSettings="tnum"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/white"
+                        android:textSize="36sp"
+                        tools:text="03:27" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="58dp"
+                    android:layout_height="58dp">
+
+                    <com.example.ui.island.DynamicIslandProgressRingView
+                        android:id="@+id/expandedTimerRing"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <ImageView
+                        android:id="@+id/expandedTimerCenterIcon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_alarm"
+                        app:tint="@color/white" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="10dp"
+                android:background="#26FFFFFF" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnExpandedTimerPause"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="@string/di_pause_resume_cd"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_pause"
+                    app:tint="#F59E0B" />
+
+                <ImageButton
+                    android:id="@+id/btnExpandedTimerCancel"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/action_cancel"
+                    android:padding="13dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_close"
+                    app:tint="@color/white" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/btnExpandedTimerOpenApp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/di_open_app_cta"
+                    android:textColor="@color/white"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 10. Expanded Voice / Call Recording Card (34465 style) -->
+        <LinearLayout
+            android:id="@+id/expandedVoiceRecGroup"
+            android:layout_width="336dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/expandedVoiceDot"
+                        android:layout_width="9dp"
+                        android:layout_height="9dp" />
+
+                    <TextView
+                        android:id="@+id/expandedVoiceElapsed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/white"
+                        android:textSize="13.5sp"
+                        tools:text="00:03" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/expandedVoiceTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="10dp"
+                    android:fontFamily="sans-serif-bold"
+                    android:maxLines="1"
+                    android:textColor="@color/white"
+                    android:textSize="21sp"
+                    tools:text="Record 2" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btnExpandedVoiceStop"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="@string/di_stop_cd"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_stop_square" />
+
+                    <ImageButton
+                        android:id="@+id/btnExpandedVoicePause"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="@string/di_pause_resume_cd"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_pause"
+                        app:tint="@color/white" />
+
+                    <ImageButton
+                        android:id="@+id/btnExpandedVoiceMic"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="@string/di_mic_toggle_cd"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_mic"
+                        app:tint="@color/white" />
+
+                    <ImageButton
+                        android:id="@+id/btnExpandedVoiceCam"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@string/di_camera_toggle_cd"
+                        android:padding="13dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_videocam"
+                        app:tint="@color/white" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/expandedVoicePreviewTile"
+                android:layout_width="90dp"
+                android:layout_height="96dp"
+                android:clipToOutline="true">
+
+                <ImageView
+                    android:id="@+id/expandedVoicePreviewIcon"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_mic"
+                    app:tint="@color/white" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 11. Expanded System Alert & Quick Hub -->
+        <LinearLayout
+            android:id="@+id/expandedAlertGroup"
+            android:layout_width="336dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="6dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/expandedAlertIconBadge"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp">
+
+                    <ImageView
+                        android:id="@+id/expandedAlertIcon"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_battery"
+                        app:tint="@color/white" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/expandedAlertTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        tools:text="Low Battery • 20%" />
+
+                    <TextView
+                        android:id="@+id/expandedAlertSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:maxLines="1"
+                        android:textColor="#9CA3AF"
+                        android:textSize="12sp"
+                        tools:text="Tap to enable Battery Saver" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnExpandedAlertDismiss"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/cp_close_cd"
+                    android:padding="13dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_close"
+                    app:tint="#B8C2D4" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/expandedAlertActionsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnExpandedAlertPrimary"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    tools:text="Battery Saver" />
+
+                <TextView
+                    android:id="@+id/btnExpandedAlertSecondary"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    tools:text="5m Timer" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 12. Multi-Event Indicator & Switcher Strip -->
+        <LinearLayout
+            android:id="@+id/islandMultiEventBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/btnIslandCycleNext"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:textColor="#93C5FD"
+                android:textSize="11.5sp"
+                tools:text="1 of 2 • Swipe or Tap to Switch" />
+        </LinearLayout>
+
+    </LinearLayout>
+</FrameLayout>

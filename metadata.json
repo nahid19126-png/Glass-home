@@ -1,0 +1,6 @@
+{
+  "name": "Glass Home",
+  "description": "A native Android Home Launcher featuring a Liquid Glass icon engine, built-in translucent control panel with graduated vertical sliders, and deep visual customization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

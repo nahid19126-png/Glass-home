@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colors for the Liquid Glass Slider. Override in values-night/ for dark mode. -->
+<resources>
+    <color name="lg_track_active">#2F6FED</color>
+    <color name="lg_track_inactive">#DCDCE1</color>
+    <color name="lg_glass_fill_top">#33FFFFFF</color>
+    <color name="lg_glass_fill_bottom">#0FFFFFFF</color>
+    <color name="lg_glass_rim">#8C4C8DF6</color>
+    <color name="lg_glass_glow">#264C8DF6</color>
+    <color name="lg_glass_highlight">#99FFFFFF</color>
+
+    <!-- Ruler (drawn inside the glass lens) -->
+    <color name="lg_ruler_active">#D9FFFFFF</color>
+    <color name="lg_ruler_inactive">#998E99AB</color>
+    <!-- Left rolling counter -->
+    <color name="lg_counter_active">#2F6FED</color>
+    <color name="lg_counter_ghost">#9AA6BC</color>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GlassHome" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/glass_primary</item>
+        <item name="colorOnPrimary">@color/glass_on_primary</item>
+        <item name="colorPrimaryContainer">@color/glass_primary_container</item>
+        <item name="colorSecondary">@color/glass_secondary</item>
+        <item name="colorTertiary">@color/glass_tertiary</item>
+        <item name="android:colorBackground">@color/glass_surface_dark</item>
+        <item name="colorSurface">@color/glass_surface_elevated</item>
+        <item name="colorSurfaceVariant">@color/glass_surface_card</item>
+        <item name="colorOutline">@color/glass_outline</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.GlassHome.Launcher" parent="Theme.GlassHome">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.GlassHome.Settings" parent="Theme.GlassHome">
+        <item name="android:windowBackground">@color/glass_surface_dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

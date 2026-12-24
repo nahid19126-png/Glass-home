@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cpDetailPopupOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#8A05070D"
+    android:clickable="true"
+    android:elevation="44dp"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:id="@+id/cpDetailPopupCard"
+        android:layout_width="304dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:minHeight="320dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="18dp">
+
+        <!-- Header: Title + Liquid Glass Emerald Switch -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/cpDetailTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                tools:text="Mobile Data" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/cpDetailSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:minHeight="36dp" />
+        </LinearLayout>
+
+        <!-- Thin emerald/cyan scan bar beneath header (Wi-Fi / active indicators) -->
+        <FrameLayout
+            android:id="@+id/cpDetailScanTrack"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="12dp"
+            android:background="#26FFFFFF"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/cpDetailScanIndicator"
+                android:layout_width="96dp"
+                android:layout_height="match_parent"
+                android:background="#FF10B981" />
+        </FrameLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            android:layout_weight="1"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:id="@+id/cpDetailBodyContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Primary Info / Device / SIM Row -->
+                <LinearLayout
+                    android:id="@+id/cpDetailRow1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="52dp"
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
+
+                    <FrameLayout
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="14dp">
+
+                        <ImageView
+                            android:id="@+id/cpDetailRow1Icon"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            app:tint="@color/white"
+                            tools:src="@drawable/ic_wifi" />
+
+                        <TextView
+                            android:id="@+id/cpDetailRow1SimBadge"
+                            android:layout_width="22dp"
+                            android:layout_height="26dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_glass_pill"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:text="1"
+                            android:textColor="#FF111827"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/cpDetailRow1Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:textColor="@color/white"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold"
+                            tools:text="Connected Network" />
+
+                        <TextView
+                            android:id="@+id/cpDetailRow1Subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="#B8E2E8F0"
+                            android:textSize="12.5sp"
+                            tools:text="5 GHz • 866 Mbps" />
+
+                        <TextView
+                            android:id="@+id/cpDetailRow1Meta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="#94A3B8"
+                            android:textSize="11.5sp"
+                            android:visibility="gone"
+                            tools:text="Used this session: 54.76 MB" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/cpDetailRow1Check"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_check"
+                        android:visibility="gone"
+                        app:tint="@color/white" />
+                </LinearLayout>
+
+                <!-- Secondary Header + Two Pulsing Dots / Action Pill (Wi-Fi Scan / Bluetooth Available) -->
+                <LinearLayout
+                    android:id="@+id/cpDetailSubHeaderRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/cpDetailSubHeaderText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="#D4E2E8F0"
+                        android:textSize="13sp"
+                        tools:text="Available Devices" />
+
+                    <TextView
+                        android:id="@+id/btnDetailSubAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:text="@string/cp_refresh_scan"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/cpDetailScanDots"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/cpDetailDot1"
+                            android:layout_width="5dp"
+                            android:layout_height="5dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_glass_circle_active_white" />
+
+                        <View
+                            android:id="@+id/cpDetailDot2"
+                            android:layout_width="5dp"
+                            android:layout_height="5dp"
+                            android:background="@drawable/bg_glass_circle_active_white" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Dynamic List of Extra Rows (Bluetooth Paired Devices / Providers) -->
+                <LinearLayout
+                    android:id="@+id/cpDetailExtraList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+                <!-- Optional Inline Action Pill (e.g., Allow Bluetooth / Grant Permission / Toggle SOS) -->
+                <TextView
+                    android:id="@+id/btnDetailInlineAction"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="14dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:textColor="@color/white"
+                    android:textSize="12.5sp"
+                    android:visibility="gone"
+                    tools:text="Allow Bluetooth" />
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Bottom Frosted Pill: More Settings -->
+        <TextView
+            android:id="@+id/btnDetailMoreSettings"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="18dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/cp_more_settings"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
+</FrameLayout>
