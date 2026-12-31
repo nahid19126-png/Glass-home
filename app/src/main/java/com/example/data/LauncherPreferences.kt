@@ -294,7 +294,7 @@ class LauncherPreferences private constructor(context: Context) {
 
     fun updateRecentsConfig(transform: (RecentsConfig) -> RecentsConfig) {
         val prev = _recentsConfig.value
-        val raw = transform(prev)
+        val raw = transform(prev).sanitized()
         // Keep legacy blurAppPreviews quick toggle strictly synced with previewMode
         val next = when {
             raw.previewMode != prev.previewMode -> raw.copy(
@@ -308,7 +308,7 @@ class LauncherPreferences private constructor(context: Context) {
                 }
             )
             else -> raw
-        }
+        }.sanitized()
         writeRecentsConfig(next)
         _recentsConfig.value = next
     }
@@ -438,6 +438,32 @@ class LauncherPreferences private constructor(context: Context) {
 
     fun removeRecentApp(packageName: String) {
         val updated = _recentApps.value.filterNot { it.packageName == packageName }
+        writeRecentApps(updated)
+        _recentApps.value = updated
+    }
+
+    fun toggleCaptureAllowedPackage(packageName: String, allowed: Boolean) {
+        if (packageName.isBlank()) return
+        updateRecentsConfig { current ->
+            val updated = current.captureAllowedPackages.toMutableSet()
+            if (allowed) updated.add(packageName) else updated.remove(packageName)
+            current.copy(captureAllowedPackages = updated)
+        }
+    }
+
+    fun recordExternalRecentApp(packageName: String, label: String) {
+        if (packageName.isBlank()) return
+        val cleanLabel = label.ifBlank { packageName.substringAfterLast('.').replaceFirstChar { it.uppercase() } }
+        val entry = RecentAppEntry(
+            packageName = packageName,
+            activityName = "",
+            label = cleanLabel,
+            lastUsedAtMs = System.currentTimeMillis(),
+            launchModeTag = RecentAppEntry.MODE_EXTERNAL,
+            previewSubtitle = "Recent App"
+        )
+        val updated = (listOf(entry) + _recentApps.value.filterNot { it.packageName == packageName })
+            .take(MAX_RECENT_APPS)
         writeRecentApps(updated)
         _recentApps.value = updated
     }
@@ -1099,6 +1125,7 @@ class LauncherPreferences private constructor(context: Context) {
         val showMemory = prefs.getBoolean(KEY_RECENTS_SHOW_MEMORY, true)
         val blurAll = prefs.getBoolean(KEY_RECENTS_BLUR_PREVIEWS, false)
         val blurredSet = readPackageList(KEY_RECENTS_BLURRED_PACKAGES).toSet()
+        val captureAllowedSet = readPackageList(KEY_RECENTS_CAPTURE_ALLOWED_PACKAGES).toSet()
         // Safe migration from legacy boolean/set prefs to explicit RecentsPreviewMode
         val previewMode = RecentsPreviewMode.fromKey(prefs.getString(KEY_RECENTS_PREVIEW_MODE, null))
             ?: when {
@@ -1111,8 +1138,24 @@ class LauncherPreferences private constructor(context: Context) {
             showMemoryStatus = showMemory,
             blurAppPreviews = previewMode == RecentsPreviewMode.ALL_BLURRED,
             blurredPackages = blurredSet,
-            previewMode = previewMode
-        )
+            previewMode = previewMode,
+            coexistenceOverlayEnabled = prefs.getBoolean(KEY_RECENTS_COEXIST_OVERLAY, false),
+            navMode = com.example.model.RecentsNavMode.fromKey(
+                prefs.getString(KEY_RECENTS_NAV_MODE, com.example.model.RecentsNavMode.THREE_BUTTON.key)
+            ),
+            realThumbnailLimit = prefs.getInt(
+                KEY_RECENTS_REAL_LIMIT,
+                RecentsConfig.DEFAULT_REAL_THUMBNAIL_LIMIT
+            ),
+            animationSpeed = com.example.model.RecentsAnimationSpeed.fromKey(
+                prefs.getString(KEY_RECENTS_ANIM_SPEED, com.example.model.RecentsAnimationSpeed.SMOOTH.key)
+            ),
+            captureAllowedPackages = captureAllowedSet,
+            gestureLineOffsetBottomDp = prefs.getInt(
+                KEY_RECENTS_GESTURE_OFFSET_DP,
+                RecentsConfig.DEFAULT_GESTURE_OFFSET_DP
+            )
+        ).sanitized()
     }
 
     private fun readFingerprintLockConfig(): FingerprintLockConfig {
@@ -1293,15 +1336,25 @@ class LauncherPreferences private constructor(context: Context) {
     }
 
     private fun writeRecentsConfig(config: RecentsConfig) {
+        val safe = config.sanitized()
         val blurredArr = JSONArray().apply {
-            config.blurredPackages.forEach { put(it) }
+            safe.blurredPackages.forEach { put(it) }
+        }
+        val allowedArr = JSONArray().apply {
+            safe.captureAllowedPackages.forEach { put(it) }
         }
         prefs.edit()
-            .putString(KEY_RECENTS_LAYOUT_MODE, config.layoutMode.key)
-            .putBoolean(KEY_RECENTS_SHOW_MEMORY, config.showMemoryStatus)
-            .putBoolean(KEY_RECENTS_BLUR_PREVIEWS, config.previewMode == RecentsPreviewMode.ALL_BLURRED)
-            .putString(KEY_RECENTS_PREVIEW_MODE, config.previewMode.key)
+            .putString(KEY_RECENTS_LAYOUT_MODE, safe.layoutMode.key)
+            .putBoolean(KEY_RECENTS_SHOW_MEMORY, safe.showMemoryStatus)
+            .putBoolean(KEY_RECENTS_BLUR_PREVIEWS, safe.previewMode == RecentsPreviewMode.ALL_BLURRED)
+            .putString(KEY_RECENTS_PREVIEW_MODE, safe.previewMode.key)
             .putString(KEY_RECENTS_BLURRED_PACKAGES, blurredArr.toString())
+            .putBoolean(KEY_RECENTS_COEXIST_OVERLAY, safe.coexistenceOverlayEnabled)
+            .putString(KEY_RECENTS_NAV_MODE, safe.navMode.key)
+            .putInt(KEY_RECENTS_REAL_LIMIT, safe.realThumbnailLimit)
+            .putString(KEY_RECENTS_ANIM_SPEED, safe.animationSpeed.key)
+            .putString(KEY_RECENTS_CAPTURE_ALLOWED_PACKAGES, allowedArr.toString())
+            .putInt(KEY_RECENTS_GESTURE_OFFSET_DP, safe.gestureLineOffsetBottomDp)
             .apply()
     }
 
@@ -1791,6 +1844,12 @@ class LauncherPreferences private constructor(context: Context) {
         private const val KEY_RECENTS_BLUR_PREVIEWS = "recents_blur_previews"
         private const val KEY_RECENTS_PREVIEW_MODE = "recents_preview_mode"
         private const val KEY_RECENTS_BLURRED_PACKAGES = "recents_blurred_packages"
+        private const val KEY_RECENTS_COEXIST_OVERLAY = "recents_coexist_overlay_v1"
+        private const val KEY_RECENTS_NAV_MODE = "recents_nav_mode_v1"
+        private const val KEY_RECENTS_REAL_LIMIT = "recents_real_thumbnail_limit_v1"
+        private const val KEY_RECENTS_ANIM_SPEED = "recents_anim_speed_v1"
+        private const val KEY_RECENTS_CAPTURE_ALLOWED_PACKAGES = "recents_capture_allowed_pkgs_v1"
+        private const val KEY_RECENTS_GESTURE_OFFSET_DP = "recents_gesture_offset_dp_v1"
         private const val KEY_RECENT_APPS = "recent_apps_history_v1"
         private const val KEY_FINGERPRINT_ENABLED = "fp_enabled_v1"
         private const val KEY_FINGERPRINT_PRESET = "fp_preset_v1"

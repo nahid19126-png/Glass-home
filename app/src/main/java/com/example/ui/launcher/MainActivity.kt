@@ -35,6 +35,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -54,9 +55,13 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.example.R
 import com.example.ai.AppCheckInitializer
 import com.example.ai.DepthWallpaperComposer
+import com.example.data.AodRepository
 import com.example.data.AppRepository
 import com.example.data.AppShortcutCatalog
+import com.example.data.AutoDepthWallpaperRepository
 import com.example.data.DynamicIslandEventBus
+import com.example.ui.aod.AodSleepController
+import com.example.ui.aod.FloatingLockButtonController
 import com.example.data.HeavyAppGuard
 import com.example.data.LaunchOutcome
 import com.example.data.LauncherPreferences
@@ -65,13 +70,16 @@ import com.example.data.PopupGuardDecision
 import com.example.data.PopupLaunchEngine
 import com.example.data.SystemControlRepository
 import com.example.databinding.ActivityMainBinding
+import com.example.model.AodMediaSnapshot
 import com.example.model.AppItem
 import com.example.model.AppWidgetSizePreset
 import com.example.model.AppWidgetTileConfig
+import com.example.model.AutoDepthWallpaperState
 import com.example.model.BatterySaverMode
 import com.example.model.ControlPanelBarConfig
 import com.example.model.ControlPanelBarPlacement
 import com.example.model.DepthWallpaperConfig
+import com.example.model.DynamicIslandEvent
 import com.example.model.GeneratedWallpaperItem
 import com.example.model.GestureAction
 import com.example.model.GlassThemeConfig
@@ -102,7 +110,9 @@ import com.example.ui.popup.HeavyAppWarningDialog
 import com.example.ui.popup.HeavyWarningAction
 import com.example.ui.popup.HomeWidgetKind
 import com.example.ui.popup.SplitWorkspaceController
+import com.example.ui.recents.CoexistenceNavOverlayController
 import com.example.ui.recents.RecentsController
+import com.example.ui.recents.RecentsSettingsActivity
 import com.example.ui.settings.LauncherSettingsActivity
 import com.example.ui.settings.LauncherSettingsDetailActivity
 import com.example.ui.vault.AppVaultController
@@ -123,12 +133,15 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SHOW_LOCK_SCREEN = "extra_show_lock_screen"
+        const val EXTRA_SHOW_RECENTS = "extra_show_recents"
         @Volatile
         private var cachedTestFloralWallpaper: android.graphics.Bitmap? = null
     }
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: LauncherPreferences
+    private lateinit var aodRepo: AodRepository
+    private lateinit var autoDepthRepo: AutoDepthWallpaperRepository
     private lateinit var appRepo: AppRepository
     private lateinit var popupEngine: PopupLaunchEngine
     private lateinit var systemControl: SystemControlRepository
@@ -138,11 +151,37 @@ class MainActivity : AppCompatActivity() {
     private lateinit var splitWorkspaceController: SplitWorkspaceController
     private lateinit var appQuickMenuController: AppQuickActionMenuController
     private lateinit var recentsController: RecentsController
+    private lateinit var coexistNavController: CoexistenceNavOverlayController
     private lateinit var lockScreenController: LockScreenController
+    private lateinit var aodSleepController: AodSleepController
+    private lateinit var floatingLockController: FloatingLockButtonController
     private lateinit var dynamicIslandController: DynamicIslandController
     private lateinit var wallpaperParallaxController: WallpaperParallaxController
     private lateinit var appVaultController: AppVaultController
     private lateinit var homeAppWidgetController: HomeAppWidgetController
+
+    private var lastHomeAutoDepthWallpaperId: String? = null
+    private var lastHomeAutoDepthSubjectShown: Boolean? = null
+
+    private val lockAutoDepthPhotoPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Throwable) {
+            }
+            lifecycleScope.launch {
+                autoDepthRepo.generateAndSaveFromUri(
+                    context = this@MainActivity,
+                    uriString = uri.toString()
+                )
+            }
+        }
+    }
 
     private lateinit var homeAdapter: AppGridAdapter
     private lateinit var homeAuxAdapter: AppGridAdapter
@@ -281,6 +320,8 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.widgets_bind_denied, Toast.LENGTH_SHORT).show()
             }
         )
+        autoDepthRepo = AutoDepthWallpaperRepository.getInstance(this)
+        aodRepo = AodRepository.getInstance(this)
 
         setupInsets()
         setupWallpaperParallax()
@@ -290,6 +331,8 @@ class MainActivity : AppCompatActivity() {
         setupQuickActionMenu()
         setupRecents()
         setupLockScreen()
+        setupAodSleepOverlay()
+        setupFloatingLockButton()
         setupDynamicIsland()
         setupAppVault()
         setupDrawer()
@@ -305,6 +348,8 @@ class MainActivity : AppCompatActivity() {
             prefs.fingerprintLockConfig.value.lockOnLaunch
         ) {
             openLockScreen(animated = false)
+        } else if (intent?.getBooleanExtra(EXTRA_SHOW_RECENTS, false) == true) {
+            binding.rootContainer.post { openRecentApps() }
         }
     }
 
@@ -406,9 +451,19 @@ class MainActivity : AppCompatActivity() {
         if (::lockScreenController.isInitialized) {
             lockScreenController.refreshClock()
             lockScreenController.refreshFlashlightUi()
+            lockScreenController.onHostResume()
         }
         if (::wallpaperParallaxController.isInitialized) {
             wallpaperParallaxController.onHostResume()
+        }
+        if (::aodSleepController.isInitialized) {
+            aodSleepController.refreshConfigIfActive()
+        }
+        if (::floatingLockController.isInitialized) {
+            floatingLockController.applyConfig(aodRepo.currentConfig)
+        }
+        if (::coexistNavController.isInitialized) {
+            coexistNavController.applyConfig(prefs.recentsConfig.value)
         }
         com.example.data.GlassNotificationListenerService.requestRebindIfNeeded(this)
         if (::controlPanelController.isInitialized) {
@@ -418,6 +473,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (::aodSleepController.isInitialized) {
+            aodSleepController.cancelAllTimers()
+        }
+        if (::lockScreenController.isInitialized) {
+            lockScreenController.onHostPause()
+        }
         if (::wallpaperParallaxController.isInitialized) {
             wallpaperParallaxController.onHostPause()
         }
@@ -425,6 +486,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (::aodSleepController.isInitialized) {
+            aodSleepController.cancelAllTimers()
+        }
         cancelEdgePageTurn()
         drawerPullVelocityTracker?.recycle()
         drawerPullVelocityTracker = null
@@ -447,6 +511,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (::aodSleepController.isInitialized) {
+            aodSleepController.release()
+        }
+        if (::floatingLockController.isInitialized) {
+            floatingLockController.release()
+        }
+        if (::coexistNavController.isInitialized) {
+            coexistNavController.release()
+        }
         if (::floatingPopupController.isInitialized) {
             floatingPopupController.closeImmediate()
         }
@@ -495,6 +568,8 @@ class MainActivity : AppCompatActivity() {
         }
         if (intent.getBooleanExtra(EXTRA_SHOW_LOCK_SCREEN, false)) {
             openLockScreen(animated = false)
+        } else if (intent.getBooleanExtra(EXTRA_SHOW_RECENTS, false)) {
+            binding.rootContainer.post { openRecentApps() }
         }
         // Intentionally preserve active floatingPopupController windows ("Popup is Always Popup")
         ensureGlobalOverlayOrder()
@@ -570,6 +645,12 @@ class MainActivity : AppCompatActivity() {
             }
             if (::lockScreenController.isInitialized) {
                 lockScreenController.updateSystemInsets(bars.top, bars.bottom)
+            }
+            if (::floatingLockController.isInitialized) {
+                floatingLockController.setSafeInsets(bars.top, bars.bottom)
+            }
+            if (::coexistNavController.isInitialized) {
+                coexistNavController.setBottomInset(bars.bottom)
             }
             applyControlPanelBarConfig(currentControlPanelBarConfig)
             updateDynamicIslandInsets()
@@ -811,7 +892,7 @@ class MainActivity : AppCompatActivity() {
                 }
             },
             onLockScreenRequested = {
-                openLockScreen(animated = true)
+                lockOrSleepScreen()
             }
         )
         controlPanelController.onPullProgressChanged = { progress ->
@@ -1038,14 +1119,32 @@ class MainActivity : AppCompatActivity() {
                 restoreRecentApp(entry)
             },
             onOpenSettings = {
-                startActivity(
-                    LauncherSettingsDetailActivity.newIntent(
-                        this,
-                        LauncherSettingsDetailActivity.SECTION_RECENT_APPS
-                    )
-                )
+                startActivity(Intent(this, RecentsSettingsActivity::class.java))
             }
         )
+        coexistNavController = CoexistenceNavOverlayController(
+            context = this,
+            inAppBinding = binding.coexistNavInclude,
+            onInAppBack = { onBackPressedDispatcher.onBackPressed() },
+            onInAppHome = {
+                if (isRecentsOpen()) recentsController.close()
+                if (isDrawerOpen) closeAppDrawer()
+                if (isAppVaultOpen()) appVaultController.close()
+                if (isFullscreenAppOpen()) fullscreenAppController.close()
+                if (::splitWorkspaceController.isInitialized && splitWorkspaceController.isSplitOpen()) {
+                    splitWorkspaceController.close()
+                }
+            },
+            onInAppRecent = {
+                if (isRecentsOpen()) {
+                    recentsController.close()
+                } else {
+                    openRecentApps()
+                }
+            }
+        )
+        coexistNavController.setBottomInset(lastNavBarBottomPx)
+        coexistNavController.applyConfig(prefs.recentsConfig.value)
     }
 
     private fun setupLockScreen() {
@@ -1083,8 +1182,62 @@ class MainActivity : AppCompatActivity() {
                     .alpha(1f)
                     .setDuration(280L)
                     .start()
+            },
+            onPickAutoDepthPhotoRequested = {
+                lockAutoDepthPhotoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
             }
         )
+    }
+
+    private fun setupAodSleepOverlay() {
+        aodSleepController = AodSleepController(
+            context = this,
+            binding = binding.aodSleepInclude,
+            aodRepo = aodRepo,
+            prefs = prefs,
+            onVisibilityChanged = { _ ->
+                ensureGlobalOverlayOrder()
+                refreshBackdropAndHomeVisibility()
+            },
+            onUnlocked = {
+                ensureGlobalOverlayOrder()
+                refreshBackdropAndHomeVisibility()
+            },
+            onOpenLockScreen = {
+                openLockScreen(animated = true)
+            }
+        )
+    }
+
+    private fun setupFloatingLockButton() {
+        floatingLockController = FloatingLockButtonController(
+            context = this,
+            binding = binding.floatingLockInclude,
+            aodRepo = aodRepo,
+            onLockTap = {
+                lockOrSleepScreen()
+            }
+        )
+        floatingLockController.setSafeInsets(lastStatusBarTopPx, lastNavBarBottomPx)
+    }
+
+    private fun lockOrSleepScreen() {
+        if (::aodRepo.isInitialized && aodRepo.currentConfig.aodEnabled && ::aodSleepController.isInitialized) {
+            if (::controlPanelController.isInitialized && controlPanelController.isPanelOpen()) {
+                controlPanelController.close()
+            }
+            if (::appQuickMenuController.isInitialized && appQuickMenuController.isMenuOpen()) {
+                appQuickMenuController.close()
+            }
+            if (isDrawerOpen) {
+                closeAppDrawer()
+            }
+            aodSleepController.enterSleepMode(showAodImmediately = false)
+        } else {
+            openLockScreen(animated = true)
+        }
     }
 
     private fun openLockScreen(animated: Boolean = true) {
@@ -1168,7 +1321,15 @@ class MainActivity : AppCompatActivity() {
         }
         val cpOpen = ::controlPanelController.isInitialized && controlPanelController.isPanelOpen()
         val lockOpen = isLockScreenOpen()
+        val aodOpen = ::aodSleepController.isInitialized && aodSleepController.isOverlayVisible()
         val density = resources.displayMetrics.density
+
+        if (::floatingLockController.isInitialized) {
+            floatingLockController.setSuppressed(aodOpen || lockOpen)
+        }
+        if (::coexistNavController.isInitialized) {
+            coexistNavController.setSuppressed(aodOpen || lockOpen)
+        }
 
         raiseIfVisible(binding.backdropScrim)
         raiseIfVisible(binding.appDrawerContainer)
@@ -1180,12 +1341,19 @@ class MainActivity : AppCompatActivity() {
         raiseIfVisible(binding.floatingPopupInclude.floatingPopupOverlay)
         // Recents shows cleanly above open windows without closing or unmounting them
         raiseIfVisible(binding.recentsInclude.recentsOverlayRoot)
+        // Coexistence Nav Overlay stays accessible above Launcher & Recents, below Lock/AOD
+        if (!aodOpen && !lockOpen) {
+            raiseIfVisible(binding.coexistNavInclude.coexistNavRoot)
+            raiseIfVisible(binding.floatingLockInclude.floatingLockButtonRoot)
+        }
         raiseIfVisible(binding.dynamicIslandInclude.dynamicIslandRoot)
         raiseIfVisible(binding.controlPanelInclude.controlPanelRoot)
         raiseIfVisible(binding.appQuickMenuInclude.appQuickMenuOverlay)
         raiseIfVisible(binding.shortcutPickerInclude.shortcutPickerOverlay)
         // Depth-Effect Lock Screen stays on top when locked, unless Control Panel / Bar opens over Lock Screen
         raiseIfVisible(binding.lockScreenInclude.lockScreenRoot)
+        // Pure-black AOD / Sleep overlay stays on top of everything when active
+        raiseIfVisible(binding.aodSleepInclude.aodSleepRoot)
         raiseIfVisible(binding.drawerDropHintPill)
         raiseIfVisible(binding.drawerDragGhostIcon)
 
@@ -2587,7 +2755,16 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                executeGestureAction(currentLayoutConfig.doubleTapAction)
+                if (::aodRepo.isInitialized &&
+                    aodRepo.currentConfig.doubleTapToSleepEnabled &&
+                    !isHomeEditMode &&
+                    !isClockResizeSelected &&
+                    activeAppWidgetResizePackage == null
+                ) {
+                    lockOrSleepScreen()
+                } else {
+                    executeGestureAction(currentLayoutConfig.doubleTapAction)
+                }
                 return true
             }
 
@@ -2630,6 +2807,9 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    ::aodSleepController.isInitialized && aodSleepController.handleBackPressed() -> {
+                        Unit
+                    }
                     isLockScreenOpen() -> {
                         lockScreenController.handleBackPressed()
                     }
@@ -2783,6 +2963,32 @@ class MainActivity : AppCompatActivity() {
                         if (::dynamicIslandController.isInitialized) {
                             dynamicIslandController.handleCommand(cmd)
                         }
+                        when (cmd) {
+                            is DynamicIslandEventBus.Command.PostEvent -> {
+                                val ev = cmd.event
+                                if (ev is DynamicIslandEvent.Music) {
+                                    aodRepo.updateActiveMedia(
+                                        AodMediaSnapshot(
+                                            title = ev.title,
+                                            artist = ev.artist,
+                                            isPlaying = ev.isPlaying
+                                        )
+                                    )
+                                    if (::aodSleepController.isInitialized) {
+                                        aodSleepController.refreshMediaIfActive()
+                                    }
+                                }
+                            }
+                            is DynamicIslandEventBus.Command.RemoveEvent -> {
+                                if (cmd.id == DynamicIslandEvent.ID_MUSIC) {
+                                    aodRepo.updateActiveMedia(null)
+                                    if (::aodSleepController.isInitialized) {
+                                        aodSleepController.refreshMediaIfActive()
+                                    }
+                                }
+                            }
+                            else -> Unit
+                        }
                     }
                 }
 
@@ -2794,6 +3000,9 @@ class MainActivity : AppCompatActivity() {
                         .collect { (recentsCfg, entries) ->
                             if (::recentsController.isInitialized) {
                                 recentsController.updateState(recentsCfg, entries)
+                            }
+                            if (::coexistNavController.isInitialized) {
+                                coexistNavController.applyConfig(recentsCfg)
                             }
                         }
                 }
@@ -2870,6 +3079,32 @@ class MainActivity : AppCompatActivity() {
                         if (::lockScreenController.isInitialized) {
                             lockScreenController.updateDepthWallpaperConfig(depthCfg)
                             lockScreenController.bindWallpaper(preset, customUri, activeAiItem)
+                        }
+                    }
+                }
+
+                launch {
+                    autoDepthRepo.livePreviewState.collect { autoState ->
+                        applyHomeAutoDepthState(autoState)
+                        if (::lockScreenController.isInitialized) {
+                            lockScreenController.bindAutoDepthState(autoState)
+                        }
+                    }
+                }
+
+                launch {
+                    autoDepthRepo.processingState.collect { proc ->
+                        if (::lockScreenController.isInitialized) {
+                            lockScreenController.syncAutoDepthProcessingUi(proc)
+                        }
+                    }
+                }
+
+                launch {
+                    autoDepthRepo.lastNotice.collect { notice ->
+                        if (!notice.isNullOrBlank()) {
+                            Toast.makeText(this@MainActivity, notice, Toast.LENGTH_SHORT).show()
+                            autoDepthRepo.consumeNotice()
                         }
                     }
                 }
@@ -2978,6 +3213,11 @@ class MainActivity : AppCompatActivity() {
         currentHomePage = clamped
         val byPkg = allApps.associateBy { it.packageName }
         renderHomePageUi(byPkg)
+
+        if (::wallpaperParallaxController.isInitialized) {
+            val scrollNorm = WallpaperParallaxController.computePageScrollNorm(clamped, maxPage)
+            wallpaperParallaxController.onPageScrollOffset(scrollNorm, animate = animated)
+        }
 
         if (animated) {
             val activeView: View = when {
@@ -3172,14 +3412,22 @@ class MainActivity : AppCompatActivity() {
         drawerAdapter.updateVisualConfig(currentThemeConfig, layout.iconSizeDp, true)
 
         val density = resources.displayMetrics.density
+        val autoDepth = if (::autoDepthRepo.isInitialized) autoDepthRepo.livePreviewState.value else AutoDepthWallpaperState()
+        val effectiveHomeDepthEnabled = if (autoDepth.isCustomWallpaperActiveForHome) {
+            autoDepth.isDepthActiveForHome
+        } else {
+            layout.clockSubjectDepthEnabled
+        }
         binding.wallpaperForeDepthContainer.elevation =
-            if (layout.clockSubjectDepthEnabled) 4f * density else 0.5f * density
+            if (effectiveHomeDepthEnabled) 4f * density else 0.5f * density
         if (::lockScreenController.isInitialized) {
             lockScreenController.setSubjectDepthEnabled(layout.clockSubjectDepthEnabled)
         }
 
         if (::wallpaperParallaxController.isInitialized) {
-            val allowParallax = layout.wallpaperParallaxEnabled && batteryMode != BatterySaverMode.SUPER_BATTERY_SAVER
+            val allowParallax = layout.wallpaperParallaxEnabled &&
+                autoDepth.parallaxEnabled &&
+                batteryMode != BatterySaverMode.SUPER_BATTERY_SAVER
             wallpaperParallaxController.setConfig(
                 enabled = allowParallax,
                 intensity = if (batteryMode == BatterySaverMode.BATTERY_SAVER) {
@@ -3237,12 +3485,100 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyHomeAutoDepthState(state: AutoDepthWallpaperState) {
+        val safe = state.clamped()
+        val density = resources.displayMetrics.density
+        val batteryMode = prefs.batterySaverMode.value
+
+        if (::wallpaperParallaxController.isInitialized) {
+            val allowParallax = currentLayoutConfig.wallpaperParallaxEnabled &&
+                safe.parallaxEnabled &&
+                batteryMode != BatterySaverMode.SUPER_BATTERY_SAVER
+            wallpaperParallaxController.setConfig(
+                enabled = allowParallax,
+                intensity = if (batteryMode == BatterySaverMode.BATTERY_SAVER) {
+                    currentLayoutConfig.wallpaperParallaxIntensity * 0.5f
+                } else {
+                    currentLayoutConfig.wallpaperParallaxIntensity
+                }
+            )
+        }
+
+        if (safe.isCustomWallpaperActiveForHome && !safe.wallpaperId.isNullOrBlank()) {
+            // Exact Home Z-order: Background (0dp) -> Clock (2dp) -> Subject Cutout (4dp) -> App Icons & Dock (6dp)
+            binding.wallpaperParallaxContainer.visibility = View.VISIBLE
+            binding.wallpaperParallaxContainer.elevation = 0f
+            binding.homeTopBar.elevation = 2f * density
+            binding.wallpaperForeDepthContainer.elevation = if (safe.isDepthActiveForHome) 4f * density else 0.5f * density
+            binding.homeWorkspace.elevation = 6f * density
+
+            val rootH = binding.rootContainer.height.takeIf { it > 0 }?.toFloat()
+                ?: resources.displayMetrics.heightPixels.toFloat()
+            binding.homeClockText.setClockScale(safe.clockScale)
+            binding.homeTopBar.translationY = currentLayoutConfig.homeClockOffsetY + (safe.clockOffsetY * rootH * 0.45f)
+
+            val needReload = lastHomeAutoDepthWallpaperId != safe.wallpaperId ||
+                lastHomeAutoDepthSubjectShown != safe.isDepthActiveForHome
+            if (needReload) {
+                lastHomeAutoDepthWallpaperId = safe.wallpaperId
+                lastHomeAutoDepthSubjectShown = safe.isDepthActiveForHome
+                val targetId = safe.wallpaperId
+                val showSubject = safe.isDepthActiveForHome
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val cached = autoDepthRepo.loadCachedBitmaps(targetId)
+                    withContext(Dispatchers.Main) {
+                        if (autoDepthRepo.livePreviewState.value.wallpaperId != targetId ||
+                            !autoDepthRepo.livePreviewState.value.applyToHomeScreen
+                        ) {
+                            return@withContext
+                        }
+                        if (cached?.original != null) {
+                            binding.wallpaperLayerFar.setImageBitmap(cached.original)
+                            binding.wallpaperLayerMid.setImageDrawable(null)
+                            if (showSubject && cached.subject != null) {
+                                binding.wallpaperForeDepthContainer.visibility = View.VISIBLE
+                                binding.wallpaperLayerFore.scaleType = ImageView.ScaleType.CENTER_CROP
+                                binding.wallpaperLayerFore.setImageBitmap(cached.subject)
+                                binding.wallpaperLayerFore.alpha = 1f
+                                binding.wallpaperLayerFore.rotation = 0f
+                            } else {
+                                binding.wallpaperLayerFore.setImageDrawable(null)
+                                binding.wallpaperForeDepthContainer.visibility = View.GONE
+                            }
+                        }
+                    }
+                }
+            } else {
+                binding.wallpaperForeDepthContainer.visibility =
+                    if (safe.isDepthActiveForHome) View.VISIBLE else View.GONE
+            }
+        } else if (lastHomeAutoDepthWallpaperId != null) {
+            lastHomeAutoDepthWallpaperId = null
+            lastHomeAutoDepthSubjectShown = null
+            binding.homeClockText.setClockScale(currentLayoutConfig.homeClockScale)
+            binding.homeTopBar.translationY = currentLayoutConfig.homeClockOffsetY
+            val activeAiItem = prefs.activeGeneratedWallpaperId.value?.let { id ->
+                prefs.generatedWallpaperHistory.value.firstOrNull { it.id == id }
+            }
+            renderWallpaperBackdrop(
+                preset = prefs.wallpaperPreset.value,
+                customUri = prefs.customWallpaperUri.value,
+                activeAiItem = activeAiItem,
+                depthCfg = prefs.depthWallpaperConfig.value
+            )
+        }
+    }
+
     private fun renderWallpaperBackdrop(
         preset: WallpaperPreset,
         customUri: String?,
         activeAiItem: GeneratedWallpaperItem? = null,
         depthCfg: DepthWallpaperConfig = prefs.depthWallpaperConfig.value
     ) {
+        if (::autoDepthRepo.isInitialized && autoDepthRepo.livePreviewState.value.isCustomWallpaperActiveForHome) {
+            applyHomeAutoDepthState(autoDepthRepo.livePreviewState.value)
+            return
+        }
         val safeDepth = depthCfg.clamped()
         val hasCustomSubject = !safeDepth.subjectUri.isNullOrBlank()
         applyHomeSubjectTransform(safeDepth)
@@ -3520,6 +3856,9 @@ class MainActivity : AppCompatActivity() {
             wallpaperParallaxController.setPaused(heavyOverlay || frostedAppLayerOpen || cpOpen || lockOpen || quickMenuOpen)
         }
         val lockEditing = ::lockScreenController.isInitialized && lockScreenController.isInEditMode()
+        if (::lockScreenController.isInitialized) {
+            lockScreenController.setParallaxPaused(!lockOpen || cpOpen || heavyOverlay || lockEditing)
+        }
         val allowedOnLock = !lockOpen || (currentControlPanelBarConfig.openControlCenterOnLockScreen && !lockEditing)
         binding.controlPanelBarHitZone.visibility =
             if (currentControlPanelBarConfig.enabled && !cpOpen && !recentsOpen && allowedOnLock) View.VISIBLE else View.GONE
@@ -3829,7 +4168,7 @@ class MainActivity : AppCompatActivity() {
                     lockScreenController.refreshFlashlightUi()
                 }
             }
-            GestureAction.LOCK_SCREEN -> openLockScreen(animated = true)
+            GestureAction.LOCK_SCREEN -> lockOrSleepScreen()
             GestureAction.LAUNCHER_SETTINGS -> {
                 startActivity(Intent(this, LauncherSettingsActivity::class.java))
             }

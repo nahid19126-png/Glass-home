@@ -17,6 +17,7 @@ import com.example.R
 import com.example.data.AppRepository
 import com.example.data.LauncherPreferences
 import com.example.databinding.ActivityLauncherSettingsBinding
+import com.example.ui.aod.AodSettingsActivity
 import com.example.ui.controlpanel.ControlPanelSettingsActivity
 import com.example.ui.glass.LiquidGlassSurfaceHelper
 import com.example.ui.glass.LiquidGlassTouchHelper
@@ -94,6 +95,7 @@ class LauncherSettingsActivity : AppCompatActivity() {
         binding.badgeControlPanelBar.background = LiquidGlassSurfaceHelper.createRowIconBadgeDrawable(this, 0xFF38BDF8.toInt(), 99f)
         binding.badgeDynamicIsland.background = LiquidGlassSurfaceHelper.createRowIconBadgeDrawable(this, 0xFF10B981.toInt(), 99f)
         binding.badgeRecentApps.background = LiquidGlassSurfaceHelper.createRowIconBadgeDrawable(this, 0xFF6366F1.toInt(), 99f)
+        binding.badgeAodLockControls.background = LiquidGlassSurfaceHelper.createRowIconBadgeDrawable(this, 0xFF0EA5E9.toInt(), 99f)
         binding.badgeFingerprintAnimation.background = LiquidGlassSurfaceHelper.createRowIconBadgeDrawable(this, 0xFF06B6D4.toInt(), 99f)
         binding.badgeAboutReset.background = LiquidGlassSurfaceHelper.createRowIconBadgeDrawable(this, 0xFF14B8A6.toInt(), 99f)
 
@@ -199,12 +201,10 @@ class LauncherSettingsActivity : AppCompatActivity() {
             )
         }
         binding.rowRecentApps.setOnClickListener {
-            startActivity(
-                LauncherSettingsDetailActivity.newIntent(
-                    this,
-                    LauncherSettingsDetailActivity.SECTION_RECENT_APPS
-                )
-            )
+            startActivity(Intent(this, com.example.ui.recents.RecentsSettingsActivity::class.java))
+        }
+        binding.rowAodLockControls.setOnClickListener {
+            startActivity(Intent(this, AodSettingsActivity::class.java))
         }
         binding.rowFingerprintAnimation.setOnClickListener {
             startActivity(
@@ -306,9 +306,14 @@ class LauncherSettingsActivity : AppCompatActivity() {
                 "recent apps arrange recents stack vertically horizontally memory status blur previews"
             ),
             FilterableRow(
+                binding.rowAodLockControls,
+                binding.dividerAodFingerprint,
+                "aod always on display sleep floating lock button double tap swipe up brightness schedule music monogram font color live preview"
+            ),
+            FilterableRow(
                 binding.rowFingerprintAnimation,
                 binding.dividerRecentsFingerprint,
-                "fingerprint animation lock screen biometric prompt placement safe zone edit collections font color neon pulse liquid ripple starlight particle unlock"
+                "fingerprint animation lock screen aod always on display sleep clock widget big clock monogram graphic biometric prompt placement safe zone edit collections font color neon pulse liquid ripple starlight particle unlock"
             ),
             FilterableRow(
                 binding.rowAboutReset,

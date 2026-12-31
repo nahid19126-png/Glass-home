@@ -9,11 +9,39 @@ enum class RecentsLayoutMode(
 ) {
     VERTICALLY("vertically", R.string.recents_layout_vertically),
     HORIZONTALLY("horizontally", R.string.recents_layout_horizontally),
-    STACK("stack", R.string.recents_layout_stack);
+    STACK("stack", R.string.recents_layout_stack),
+    SLIDE("slide", R.string.recents_layout_slide);
 
     companion object {
         fun fromKey(key: String?): RecentsLayoutMode =
             entries.firstOrNull { it.key == key } ?: STACK
+    }
+}
+
+enum class RecentsNavMode(
+    val key: String,
+    @StringRes val labelRes: Int
+) {
+    THREE_BUTTON("three_button", R.string.recents_nav_three_button),
+    GESTURE_LINE("gesture_line", R.string.recents_nav_gesture_line);
+
+    companion object {
+        fun fromKey(key: String?): RecentsNavMode =
+            entries.firstOrNull { it.key == key } ?: THREE_BUTTON
+    }
+}
+
+enum class RecentsAnimationSpeed(
+    val key: String,
+    @StringRes val labelRes: Int,
+    val durationScale: Float
+) {
+    FAST("fast", R.string.recents_speed_fast, 0.65f),
+    SMOOTH("smooth", R.string.recents_speed_smooth, 1.0f);
+
+    companion object {
+        fun fromKey(key: String?): RecentsAnimationSpeed =
+            entries.firstOrNull { it.key == key } ?: SMOOTH
     }
 }
 
@@ -46,7 +74,13 @@ data class RecentsConfig(
         RecentsPreviewMode.SELECTED_APPS_BLURRED
     } else {
         RecentsPreviewMode.ALL_CLEAR
-    }
+    },
+    val coexistenceOverlayEnabled: Boolean = false,
+    val navMode: RecentsNavMode = RecentsNavMode.THREE_BUTTON,
+    val realThumbnailLimit: Int = DEFAULT_REAL_THUMBNAIL_LIMIT,
+    val animationSpeed: RecentsAnimationSpeed = RecentsAnimationSpeed.SMOOTH,
+    val captureAllowedPackages: Set<String> = emptySet(),
+    val gestureLineOffsetBottomDp: Int = DEFAULT_GESTURE_OFFSET_DP
 ) {
     /**
      * Single source of truth for whether a given app's Recents card should be privacy-blurred.
@@ -57,7 +91,33 @@ data class RecentsConfig(
         RecentsPreviewMode.SELECTED_APPS_BLURRED -> packageName in blurredPackages
     }
 
+    /**
+     * Strict privacy-by-default capture gate:
+     * Only captures apps explicitly allowed by the user AND not blocked by privacy blur mode.
+     */
+    fun canCapturePackage(packageName: String): Boolean {
+        if (packageName.isBlank()) return false
+        if (previewMode == RecentsPreviewMode.ALL_BLURRED) return false
+        if (isPackageBlurred(packageName)) return false
+        return packageName in captureAllowedPackages
+    }
+
+    fun durationMs(baseMs: Long): Long =
+        (baseMs * animationSpeed.durationScale).toLong().coerceAtLeast(80L)
+
+    fun sanitized(): RecentsConfig = copy(
+        realThumbnailLimit = realThumbnailLimit.coerceIn(MIN_REAL_THUMBNAIL_LIMIT, MAX_REAL_THUMBNAIL_LIMIT),
+        gestureLineOffsetBottomDp = gestureLineOffsetBottomDp.coerceIn(MIN_GESTURE_OFFSET_DP, MAX_GESTURE_OFFSET_DP)
+    )
+
     companion object {
+        const val MIN_REAL_THUMBNAIL_LIMIT = 3
+        const val MAX_REAL_THUMBNAIL_LIMIT = 5
+        const val DEFAULT_REAL_THUMBNAIL_LIMIT = 3
+        const val MIN_GESTURE_OFFSET_DP = 16
+        const val MAX_GESTURE_OFFSET_DP = 96
+        const val DEFAULT_GESTURE_OFFSET_DP = 28
+
         /**
          * Default sensitive messaging apps pre-selected when the user enables Selective App Blur.
          */

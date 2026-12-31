@@ -29,10 +29,18 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.R
 import com.example.ai.AppCheckInitializer
 import com.example.ai.DepthWallpaperComposer
+import com.example.data.AodRepository
 import com.example.data.AppRepository
+import com.example.data.AutoDepthWallpaperRepository
 import com.example.data.DynamicIslandEventBus
 import com.example.data.LauncherPreferences
 import com.example.databinding.ActivityLauncherSettingsDetailBinding
+import com.example.model.AodClockPresets
+import com.example.model.AodConfig
+import com.example.model.AodOrientationMode
+import com.example.model.AutoDepthProcessingState
+import com.example.model.AutoDepthWallpaperState
+import com.example.ui.aod.AodClockWidgetPickerActivity
 import com.example.model.ControlPanelBarConfig
 import com.example.model.ControlPanelBarPlacement
 import com.example.model.DepthLayerMode
@@ -100,12 +108,60 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLauncherSettingsDetailBinding
     private lateinit var prefs: LauncherPreferences
+    private lateinit var aodRepo: AodRepository
+    private lateinit var autoDepthRepo: AutoDepthWallpaperRepository
     private lateinit var appRepo: AppRepository
     private val studioViewModel: WallpaperStudioViewModel by viewModels()
     private var activeSection: String = SECTION_ICON_ENGINE
     private var isSyncingLaunchModeUi = false
     private var isSyncingDepthUi = false
+    private var isSyncingAutoDepthUi = false
+    private var isSyncingAodUi = false
     private var isCpBarGuideVisible = false
+
+    private val aodGraphicPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Throwable) {
+            }
+            lifecycleScope.launch {
+                val saved = aodRepo.saveCustomGraphicFromUri(uri.toString())
+                refreshAodSettingsUi(aodRepo.currentConfig)
+                Toast.makeText(
+                    this@LauncherSettingsDetailActivity,
+                    if (saved != null) R.string.aod_graphic_saved_toast else R.string.aod_graphic_failed_toast,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private val autoDepthPhotoPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Throwable) {
+            }
+            lifecycleScope.launch {
+                val state = autoDepthRepo.generateAndSaveFromUri(
+                    context = this@LauncherSettingsDetailActivity,
+                    uriString = uri.toString()
+                )
+                refreshAutoDepthPreviewIfActive(state)
+            }
+        }
+    }
 
     private val photoPickerLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -163,6 +219,8 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         prefs = LauncherPreferences.getInstance(this)
+        aodRepo = AodRepository.getInstance(this)
+        autoDepthRepo = AutoDepthWallpaperRepository.getInstance(this)
         appRepo = AppRepository(this)
         activeSection = intent?.getStringExtra(EXTRA_SECTION) ?: SECTION_ICON_ENGINE
 
@@ -185,6 +243,9 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
         updateDefaultLauncherStatus()
         updatePerAppOverridesCount()
         updatePopupOverlayPermissionUi()
+        if (::aodRepo.isInitialized) {
+            refreshAodSettingsUi(aodRepo.currentConfig)
+        }
     }
 
     private fun applyLiquidGlassChrome() {
@@ -532,7 +593,199 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
         }
 
         setupDepthWallpaperControls()
+        setupAutoDepthWallpaperControls()
         setupAiWallpaperStudio()
+    }
+
+    private fun setupAutoDepthWallpaperControls() {
+        val card = binding.autoDepthCardInclude
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(card.switchAutoDepthEnabled)
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(card.switchAutoDepthTargetLock)
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(card.switchAutoDepthTargetHome)
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(card.switchAutoDepthParallax)
+
+        card.btnAutoDepthPickPhoto.setOnClickListener {
+            autoDepthPhotoPickerLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+        card.btnAutoDepthRemoveDepth.setOnClickListener {
+            val updated = autoDepthRepo.removeDepth()
+            refreshAutoDepthPreviewIfActive(updated)
+        }
+        card.btnAutoDepthRevertNormal.setOnClickListener {
+            autoDepthRepo.revertToNormalWallpaper()
+            refreshDepthPreviewLayers()
+        }
+        card.btnAutoDepthApply.setOnClickListener {
+            val committed = autoDepthRepo.applyLiveDraft()
+            refreshAutoDepthPreviewIfActive(committed)
+            Toast.makeText(this, R.string.auto_depth_applied_toast, Toast.LENGTH_SHORT).show()
+        }
+
+        card.switchAutoDepthEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAutoDepthUi) {
+                autoDepthRepo.updateLiveDraft { cur ->
+                    cur.copy(depthEnabled = isChecked && cur.hasSubject)
+                }
+            }
+        }
+        card.switchAutoDepthTargetLock.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAutoDepthUi) {
+                autoDepthRepo.updateLiveDraft { cur ->
+                    cur.copy(applyToLockScreen = isChecked || !cur.applyToHomeScreen)
+                }
+            }
+        }
+        card.switchAutoDepthTargetHome.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAutoDepthUi) {
+                autoDepthRepo.updateLiveDraft { cur ->
+                    cur.copy(
+                        applyToHomeScreen = isChecked,
+                        applyToLockScreen = if (!isChecked && !cur.applyToLockScreen) true else cur.applyToLockScreen
+                    )
+                }
+            }
+        }
+        card.switchAutoDepthParallax.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAutoDepthUi) {
+                autoDepthRepo.updateLiveDraft { cur -> cur.copy(parallaxEnabled = isChecked) }
+            }
+        }
+        card.sliderAutoDepthClockScale.setOnValueChangedListener { value, fromUser ->
+            if (fromUser && !isSyncingAutoDepthUi) {
+                val snapped = ((value.coerceIn(
+                    AutoDepthWallpaperState.MIN_CLOCK_SCALE,
+                    AutoDepthWallpaperState.MAX_CLOCK_SCALE
+                ) * 50f).roundToInt() / 50f)
+                autoDepthRepo.updateLiveDraft { it.copy(clockScale = snapped) }
+            }
+        }
+        card.sliderAutoDepthClockOffsetY.setOnValueChangedListener { value, fromUser ->
+            if (fromUser && !isSyncingAutoDepthUi) {
+                val snapped = ((value.coerceIn(
+                    AutoDepthWallpaperState.MIN_CLOCK_OFFSET_Y,
+                    AutoDepthWallpaperState.MAX_CLOCK_OFFSET_Y
+                ) * 100f).roundToInt() / 100f)
+                autoDepthRepo.updateLiveDraft { it.copy(clockOffsetY = snapped) }
+            }
+        }
+
+        syncAutoDepthUi(autoDepthRepo.livePreviewState.value)
+        syncAutoDepthProcessingUi(autoDepthRepo.processingState.value)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    autoDepthRepo.livePreviewState.collect { st ->
+                        syncAutoDepthUi(st)
+                        refreshAutoDepthPreviewIfActive(st)
+                    }
+                }
+                launch {
+                    autoDepthRepo.processingState.collect { proc ->
+                        syncAutoDepthProcessingUi(proc)
+                    }
+                }
+                launch {
+                    autoDepthRepo.lastNotice.collect { notice ->
+                        if (!notice.isNullOrBlank()) {
+                            Toast.makeText(
+                                this@LauncherSettingsDetailActivity,
+                                notice,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            autoDepthRepo.consumeNotice()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun syncAutoDepthProcessingUi(proc: AutoDepthProcessingState) {
+        val card = binding.autoDepthCardInclude
+        card.autoDepthProgressRow.visibility = if (proc.isProcessing) View.VISIBLE else View.GONE
+        card.tvAutoDepthProgress.text = proc.message.orEmpty()
+        card.btnAutoDepthPickPhoto.isEnabled = !proc.isProcessing
+    }
+
+    private fun syncAutoDepthUi(state: AutoDepthWallpaperState) {
+        val card = binding.autoDepthCardInclude
+        val safe = state.clamped()
+        isSyncingAutoDepthUi = true
+        card.switchAutoDepthEnabled.isEnabled = safe.hasSubject
+        card.switchAutoDepthEnabled.isChecked = safe.depthEnabled && safe.hasSubject
+        card.switchAutoDepthTargetLock.isChecked = safe.applyToLockScreen
+        card.switchAutoDepthTargetHome.isChecked = safe.applyToHomeScreen
+        card.switchAutoDepthParallax.isChecked = safe.parallaxEnabled
+        card.btnAutoDepthRemoveDepth.isEnabled = safe.hasSubject && safe.depthEnabled
+        card.btnAutoDepthRevertNormal.isEnabled = !safe.wallpaperId.isNullOrBlank()
+
+        card.tvAutoDepthStatus.setText(
+            when {
+                safe.wallpaperId.isNullOrBlank() -> R.string.auto_depth_status_none
+                safe.hasSubject && safe.depthEnabled -> R.string.auto_depth_status_ready
+                else -> R.string.auto_depth_status_normal
+            }
+        )
+
+        val snappedScale = ((safe.clockScale * 50f).roundToInt() / 50f)
+            .coerceIn(AutoDepthWallpaperState.MIN_CLOCK_SCALE, AutoDepthWallpaperState.MAX_CLOCK_SCALE)
+        val snappedOffY = ((safe.clockOffsetY * 100f).roundToInt() / 100f)
+            .coerceIn(AutoDepthWallpaperState.MIN_CLOCK_OFFSET_Y, AutoDepthWallpaperState.MAX_CLOCK_OFFSET_Y)
+        card.sliderAutoDepthClockScale.value = snappedScale
+        card.sliderAutoDepthClockOffsetY.value = snappedOffY
+        card.labelAutoDepthClockScale.text =
+            "${getString(R.string.auto_depth_clock_scale_label)}: ${(snappedScale * 100f).roundToInt()}%"
+        card.labelAutoDepthClockOffsetY.text =
+            "${getString(R.string.auto_depth_clock_offset_y_label)}: ${(snappedOffY * 100f).roundToInt()}%"
+
+        if (!safe.wallpaperId.isNullOrBlank()) {
+            val density = resources.displayMetrics.density
+            val frameH = binding.depthLivePreviewFrame.height.takeIf { it > 0 }?.toFloat() ?: (248f * density)
+            binding.depthPreviewClockMiddle.scaleX = snappedScale
+            binding.depthPreviewClockMiddle.scaleY = snappedScale
+            binding.depthPreviewMiddleClockContainer.translationY = snappedOffY * frameH
+        }
+        isSyncingAutoDepthUi = false
+    }
+
+    private fun refreshAutoDepthPreviewIfActive(state: AutoDepthWallpaperState) {
+        val wpId = state.wallpaperId
+        if (wpId.isNullOrBlank()) {
+            refreshDepthPreviewLayers()
+            return
+        }
+        val showSubject = state.depthEnabled && state.hasSubject
+        val density = resources.displayMetrics.density
+        lifecycleScope.launch(Dispatchers.IO) {
+            val cached = autoDepthRepo.loadCachedBitmaps(wpId)
+            withContext(Dispatchers.Main) {
+                if (autoDepthRepo.livePreviewState.value.wallpaperId != wpId) return@withContext
+                if (cached?.original != null) {
+                    binding.depthPreviewLayerBg.setImageBitmap(cached.original)
+                    binding.depthPreviewLayerBg.elevation = LockDepthGeometryMath.Z_WALLPAPER_BACKGROUND_DP * density
+                    binding.depthPreviewMiddleClockContainer.elevation =
+                        LockDepthGeometryMath.Z_MINUTE_CLOCK_OR_COMBINED_DP * density
+                    binding.depthPreviewLayerSubject.elevation =
+                        if (showSubject) LockDepthGeometryMath.Z_FOREGROUND_SUBJECT_DP * density
+                        else LockDepthGeometryMath.Z_SUBJECT_DISABLED_BELOW_CLOCK_DP * density
+                    if (showSubject && cached.subject != null) {
+                        binding.depthPreviewLayerSubject.scaleType = ImageView.ScaleType.CENTER_CROP
+                        binding.depthPreviewLayerSubject.setImageBitmap(cached.subject)
+                        binding.depthPreviewLayerSubject.visibility = View.VISIBLE
+                    } else {
+                        binding.depthPreviewLayerSubject.setImageDrawable(null)
+                        binding.depthPreviewLayerSubject.visibility = View.GONE
+                    }
+                    val frameH = binding.depthLivePreviewFrame.height.takeIf { it > 0 }?.toFloat() ?: (248f * density)
+                    binding.depthPreviewClockMiddle.scaleX = state.clockScale
+                    binding.depthPreviewClockMiddle.scaleY = state.clockScale
+                    binding.depthPreviewMiddleClockContainer.translationY = state.clockOffsetY * frameH
+                }
+            }
+        }
     }
 
     private fun setupDepthWallpaperControls() {
@@ -814,6 +1067,11 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
     }
 
     private fun refreshDepthPreviewLayers() {
+        val autoDepth = autoDepthRepo.livePreviewState.value
+        if (!autoDepth.wallpaperId.isNullOrBlank()) {
+            refreshAutoDepthPreviewIfActive(autoDepth)
+            return
+        }
         val preset = prefs.wallpaperPreset.value
         val customUri = prefs.customWallpaperUri.value
         val activeAiId = prefs.activeGeneratedWallpaperId.value
@@ -1498,6 +1756,8 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
             binding.switchSystemBiometricBridge
         ).forEach { LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(it) }
 
+        setupAodSettingsCard()
+
         binding.switchFingerprintEnabled.setOnCheckedChangeListener { _, isChecked ->
             if (!isSyncingFingerprintUi) {
                 prefs.updateFingerprintLockConfig { it.copy(enabled = isChecked) }
@@ -1689,6 +1949,164 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
         binding.settingsFingerprintPreview.setPreset(cfg.preset)
         binding.settingsFingerprintPreview.alpha = if (cfg.enabled) 1f else 0.45f
         isSyncingFingerprintUi = false
+    }
+
+    private fun setupAodSettingsCard() {
+        val card = binding.aodSettingsCardInclude
+        listOf(
+            card.switchAodEnabled,
+            card.switchAodShowTopGraphic,
+            card.switchAodShowDate,
+            card.switchAodShowWeatherBattery,
+            card.switchAodShowNotifIcons,
+            card.switchLockShowSeconds,
+            card.switchLockWidgetStrip,
+            card.switchLockShowMediaCard
+        ).forEach { LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(it) }
+
+        card.btnOpenAodClockPicker.setOnClickListener {
+            startActivity(Intent(this, AodClockWidgetPickerActivity::class.java))
+        }
+        card.switchAodEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) {
+                aodRepo.update { it.copy(aodEnabled = isChecked) }
+            }
+        }
+        card.switchAodShowTopGraphic.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) {
+                aodRepo.update { it.copy(aodShowTopGraphic = isChecked) }
+            }
+        }
+        card.btnPickAodGraphic.setOnClickListener {
+            aodGraphicPickerLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+        card.btnClearAodGraphic.setOnClickListener {
+            aodRepo.clearCustomGraphic()
+            refreshAodSettingsUi(aodRepo.currentConfig)
+            Toast.makeText(this, R.string.aod_graphic_cleared_toast, Toast.LENGTH_SHORT).show()
+        }
+        card.switchAodShowDate.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) aodRepo.update { it.copy(aodShowDate = isChecked) }
+        }
+        card.switchAodShowWeatherBattery.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) aodRepo.update { it.copy(aodShowWeatherAndBattery = isChecked) }
+        }
+        card.switchAodShowNotifIcons.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) aodRepo.update { it.copy(aodShowNotificationIcons = isChecked) }
+        }
+        card.sliderAodDelaySeconds.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && !isSyncingAodUi) {
+                val sec = value.roundToInt()
+                aodRepo.update { it.copy(aodDelayAfterSleepSeconds = sec) }
+                card.textAodDelayValue.text = getString(R.string.aod_delay_label, sec)
+            }
+        }
+        card.sliderAodDurationSeconds.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && !isSyncingAodUi) {
+                val sec = value.roundToInt()
+                aodRepo.update { it.copy(aodDurationSeconds = sec) }
+                card.textAodDurationValue.text = getString(R.string.aod_duration_label, sec)
+            }
+        }
+        card.chipGroupAodOrientation.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (!isSyncingAodUi) {
+                val mode = if (checkedIds.firstOrNull() == R.id.chipAodLandscape) {
+                    AodOrientationMode.LANDSCAPE
+                } else {
+                    AodOrientationMode.PORTRAIT
+                }
+                aodRepo.update { it.copy(aodOrientationMode = mode) }
+            }
+        }
+        card.sliderAodFpScale.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && !isSyncingAodUi) {
+                val pct = value.roundToInt()
+                aodRepo.update { it.copy(fingerprintScale = pct / 100f) }
+                card.textAodFpScaleValue.text = getString(R.string.aod_fp_scale_label, pct)
+            }
+        }
+        card.sliderAodFpOffsetX.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && !isSyncingAodUi) {
+                val pct = value.roundToInt()
+                aodRepo.update { it.copy(fingerprintOffsetX = pct / 100f) }
+                card.textAodFpOffsetXValue.text = getString(R.string.aod_fp_offset_x_label, pct)
+            }
+        }
+        card.sliderAodFpOffsetY.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && !isSyncingAodUi) {
+                val pct = value.roundToInt()
+                aodRepo.update { it.copy(fingerprintOffsetY = pct / 100f) }
+                card.textAodFpOffsetYValue.text = getString(R.string.aod_fp_offset_y_label, pct)
+            }
+        }
+        card.btnResetAodFpPlacement.setOnClickListener {
+            aodRepo.resetFingerprintPlacement()
+            refreshAodSettingsUi(aodRepo.currentConfig)
+        }
+        card.switchLockShowSeconds.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) aodRepo.update { it.copy(lockShowSeconds = isChecked) }
+        }
+        card.switchLockWidgetStrip.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) aodRepo.update { it.copy(lockWidgetStripEnabled = isChecked) }
+        }
+        card.switchLockShowMediaCard.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingAodUi) aodRepo.update { it.copy(lockShowMediaCard = isChecked) }
+        }
+        card.sliderLockDateScale.addOnChangeListener { _, value, fromUser ->
+            if (fromUser && !isSyncingAodUi) {
+                val pct = value.roundToInt()
+                aodRepo.update { it.copy(lockDateScale = pct / 100f) }
+                card.textLockDateScaleValue.text = getString(R.string.lock_date_scale_label, pct)
+            }
+        }
+
+        refreshAodSettingsUi(aodRepo.currentConfig)
+    }
+
+    private fun refreshAodSettingsUi(cfg: AodConfig) {
+        val card = binding.aodSettingsCardInclude
+        isSyncingAodUi = true
+        val preset = AodClockPresets.byId(cfg.aodStylePresetId)
+        card.switchAodEnabled.isChecked = cfg.aodEnabled
+        card.textAodCurrentPreset.text = preset.label
+        card.switchAodShowTopGraphic.isChecked = cfg.aodShowTopGraphic
+        card.textAodGraphicStatus.text = getString(
+            if (cfg.aodGraphicUri.isNullOrBlank()) R.string.aod_graphic_none else R.string.aod_graphic_ready
+        )
+        card.btnClearAodGraphic.visibility = if (cfg.aodGraphicUri.isNullOrBlank()) View.GONE else View.VISIBLE
+        card.switchAodShowDate.isChecked = cfg.aodShowDate
+        card.switchAodShowWeatherBattery.isChecked = cfg.aodShowWeatherAndBattery
+        card.switchAodShowNotifIcons.isChecked = cfg.aodShowNotificationIcons
+        card.sliderAodDelaySeconds.value = cfg.aodDelayAfterSleepSeconds.toFloat().coerceIn(0f, 15f)
+        card.textAodDelayValue.text = getString(R.string.aod_delay_label, cfg.aodDelayAfterSleepSeconds)
+        card.sliderAodDurationSeconds.value = cfg.aodDurationSeconds.toFloat().coerceIn(3f, 30f)
+        card.textAodDurationValue.text = getString(R.string.aod_duration_label, cfg.aodDurationSeconds)
+        card.chipGroupAodOrientation.check(
+            if (cfg.aodOrientationMode == AodOrientationMode.LANDSCAPE) {
+                R.id.chipAodLandscape
+            } else {
+                R.id.chipAodPortrait
+            }
+        )
+        val fpScalePct = (cfg.fingerprintScale * 100f).roundToInt().coerceIn(65, 165)
+        val fpOffsetXPct = (cfg.fingerprintOffsetX * 100f).roundToInt().coerceIn(-35, 35)
+        val fpOffsetYPct = (cfg.fingerprintOffsetY * 100f).roundToInt().coerceIn(-35, 15)
+        card.sliderAodFpScale.value = ((fpScalePct / 5f).roundToInt() * 5f).coerceIn(65f, 165f)
+        card.textAodFpScaleValue.text = getString(R.string.aod_fp_scale_label, fpScalePct)
+        card.sliderAodFpOffsetX.value = fpOffsetXPct.toFloat()
+        card.textAodFpOffsetXValue.text = getString(R.string.aod_fp_offset_x_label, fpOffsetXPct)
+        card.sliderAodFpOffsetY.value = fpOffsetYPct.toFloat()
+        card.textAodFpOffsetYValue.text = getString(R.string.aod_fp_offset_y_label, fpOffsetYPct)
+
+        card.switchLockShowSeconds.isChecked = cfg.lockShowSeconds
+        card.switchLockWidgetStrip.isChecked = cfg.lockWidgetStripEnabled
+        card.switchLockShowMediaCard.isChecked = cfg.lockShowMediaCard
+        val dateScalePct = (cfg.lockDateScale * 100f).roundToInt().coerceIn(80, 140)
+        card.sliderLockDateScale.value = ((dateScalePct / 5f).roundToInt() * 5f).coerceIn(80f, 140f)
+        card.textLockDateScaleValue.text = getString(R.string.lock_date_scale_label, dateScalePct)
+        isSyncingAodUi = false
     }
 
     private fun refreshRecentAppsSectionUi(cfg: RecentsConfig) {

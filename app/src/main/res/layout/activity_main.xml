@@ -82,7 +82,10 @@
             android:id="@+id/wallpaperForeDepthContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:elevation="4dp">
+            android:clickable="false"
+            android:elevation="4dp"
+            android:focusable="false"
+            android:importantForAccessibility="noHideDescendants">
 
             <ImageView
                 android:id="@+id/wallpaperLayerFore"
@@ -1070,6 +1073,21 @@
     <include
         android:id="@+id/lockScreenInclude"
         layout="@layout/view_lock_screen" />
+
+    <!-- Pure-Black Always-On Display (AOD) & Sleep Mode Overlay -->
+    <include
+        android:id="@+id/aodSleepInclude"
+        layout="@layout/view_aod_sleep_overlay" />
+
+    <!-- Assistive iPhone-Style Draggable Floating Lock Button -->
+    <include
+        android:id="@+id/floatingLockInclude"
+        layout="@layout/view_floating_lock_button" />
+
+    <!-- Coexistence Floating Navigation Overlay (3-Button / Gesture Line fallback inside Launcher) -->
+    <include
+        android:id="@+id/coexistNavInclude"
+        layout="@layout/view_coexistence_nav_overlay" />
 
     <!-- Drag-from-Drawer Floating Ghost & Drop Hint Pill -->
     <TextView

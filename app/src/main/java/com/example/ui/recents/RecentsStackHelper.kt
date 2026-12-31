@@ -31,10 +31,12 @@ class RecentsStackHelper(
     private val context: Context,
     private val recyclerView: RecyclerView,
     private val adapter: RecentsAdapter,
+    private val onScrollIdleVisiblePackages: (Set<String>) -> Unit = {},
     private val onItemDismissed: (Int) -> Unit
 ) {
 
     private var currentMode = RecentsLayoutMode.STACK
+    private var durationScale = 1.0f
     private var pagerSnapHelper: PagerSnapHelper? = null
     private var itemTouchHelper: ItemTouchHelper? = null
     private val springInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
@@ -51,6 +53,22 @@ class RecentsStackHelper(
         override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
             applyScrollTransforms()
         }
+
+        override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
+            if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                val visible = mutableSetOf<String>()
+                for (i in 0 until rv.childCount) {
+                    val child = rv.getChildAt(i) ?: continue
+                    val pos = rv.getChildAdapterPosition(child)
+                    adapter.getItemAt(pos)?.packageName?.let { visible.add(it) }
+                }
+                onScrollIdleVisiblePackages(visible)
+            }
+        }
+    }
+
+    fun setAnimationDurationScale(scale: Float) {
+        durationScale = scale.coerceIn(0.4f, 1.5f)
     }
 
     init {
@@ -130,6 +148,15 @@ class RecentsStackHelper(
                     LinearLayoutManager.HORIZONTAL,
                     true // Reverse: newest app (index 0) sits front-right, older cards fan cleanly to the left
                 )
+                pagerSnapHelper = createVelocitySnapHelper().also { it.attachToRecyclerView(recyclerView) }
+                attachSwipeToDismiss(ItemTouchHelper.UP)
+            }
+            RecentsLayoutMode.SLIDE -> {
+                val sidePad = (recyclerView.width * 0.14f).toInt().coerceAtLeast(
+                    (44f * context.resources.displayMetrics.density).toInt()
+                )
+                recyclerView.setPadding(sidePad, 0, sidePad, 0)
+                recyclerView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
                 pagerSnapHelper = createVelocitySnapHelper().also { it.attachToRecyclerView(recyclerView) }
                 attachSwipeToDismiss(ItemTouchHelper.UP)
             }
@@ -307,25 +334,42 @@ class RecentsStackHelper(
                     headerAlpha = headerAlpha,
                     badgeAlpha = badgeAlpha
                 )
-            } else {
-                // HORIZONTALLY: crisp side-by-side carousel with smooth center focus
-                val scale = (1f - absOffset * 0.08f).coerceIn(0.88f, 1f)
+            } else if (currentMode == RecentsLayoutMode.SLIDE) {
+                // SLIDE: clean overlapping horizontal deck glide without heavy blur cost
+                val scale = (1f - absOffset * 0.055f).coerceIn(0.86f, 1f)
+                val slideShift = -offset * cardW * 0.10f
                 child.scaleX = scale
                 child.scaleY = scale
-                child.translationX = 0f
-                child.alpha = (1f - absOffset * 0.16f).coerceIn(0.70f, 1f)
-                child.translationZ = (10f - absOffset * 3f) * density
-                val scrimAlpha = (absOffset * 0.18f).coerceIn(0f, 0.36f)
-                val blurFactor = smoothstep(((absOffset - 0.75f) / 0.85f).coerceIn(0f, 1f))
-                val rimAlpha = (1f - absOffset * 0.20f).coerceIn(0.45f, 1f)
-                val innerParallaxPx = (-offset * 5f).coerceIn(-6f, 6f)
+                child.translationX = slideShift
+                child.alpha = (1f - absOffset * 0.18f).coerceIn(0.68f, 1f)
+                child.translationZ = (14f - absOffset * 3.5f) * density
+                val scrimAlpha = (absOffset * 0.16f).coerceIn(0f, 0.34f)
+                val rimAlpha = (1f - absOffset * 0.16f).coerceIn(0.45f, 1f)
+                val innerParallaxPx = (-offset * 6f).coerceIn(-6f, 6f)
                 holder?.updateVisualDepth(
                     scrimAlpha = scrimAlpha,
                     rimAlpha = rimAlpha,
                     innerParallaxPx = innerParallaxPx,
-                    depthBlurFactor = blurFactor,
+                    depthBlurFactor = 0f,
+                    headerAlpha = (1f - absOffset * 0.22f).coerceIn(0.55f, 1f),
+                    badgeAlpha = (1f - absOffset * 1.4f).coerceIn(0.2f, 1f)
+                )
+                holder?.updateHeaderClipWidth(null)
+            } else {
+                // HORIZONTALLY (Standard): flat crisp side-by-side list with zero blur
+                child.scaleX = 1f
+                child.scaleY = 1f
+                child.translationX = 0f
+                child.alpha = (1f - absOffset * 0.10f).coerceIn(0.82f, 1f)
+                child.translationZ = 4f * density
+                val scrimAlpha = (absOffset * 0.08f).coerceIn(0f, 0.20f)
+                holder?.updateVisualDepth(
+                    scrimAlpha = scrimAlpha,
+                    rimAlpha = 1f,
+                    innerParallaxPx = 0f,
+                    depthBlurFactor = 0f,
                     headerAlpha = 1f,
-                    badgeAlpha = (1f - absOffset * 1.5f).coerceIn(0.4f, 1f)
+                    badgeAlpha = 1f
                 )
                 holder?.updateHeaderClipWidth(null)
             }
@@ -429,7 +473,9 @@ class RecentsStackHelper(
                 ) ?: return
                 val dx = snapDistance[0]
                 val dy = snapDistance[1]
-                val time = calculateTimeForDeceleration(maxOf(abs(dx), abs(dy))).coerceIn(170, 400)
+                val time = (calculateTimeForDeceleration(maxOf(abs(dx), abs(dy))) * durationScale)
+                    .roundToInt()
+                    .coerceIn(110, 400)
                 action.update(dx, dy, time, springInterpolator)
             }
         }

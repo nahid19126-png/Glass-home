@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/aodPresetCardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="88dp"
+    android:layout_margin="6dp"
+    android:background="@drawable/bg_aod_card_normal"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackgroundBorderless"
+    android:minHeight="48dp"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="8dp">
+
+    <com.example.ui.aod.AodClockDisplayView
+        android:id="@+id/aodPresetClockView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

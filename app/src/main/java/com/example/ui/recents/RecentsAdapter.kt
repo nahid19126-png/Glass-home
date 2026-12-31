@@ -116,7 +116,12 @@ class RecentsAdapter(
     }
 
     override fun onBindViewHolder(holder: RecentViewHolder, position: Int) {
-        holder.bind(entries[position])
+        holder.bind(entries[position], position)
+    }
+
+    override fun onViewRecycled(holder: RecentViewHolder) {
+        super.onViewRecycled(holder)
+        holder.releaseTransientBitmap()
     }
 
     override fun getItemCount(): Int = entries.size
@@ -271,7 +276,12 @@ class RecentsAdapter(
             }
         }
 
-        fun bind(entry: RecentAppEntry) {
+        fun releaseTransientBitmap() {
+            binding.recentCardSnapshotImage.setImageDrawable(null)
+            binding.recentCardSnapshotImage.visibility = View.GONE
+        }
+
+        fun bind(entry: RecentAppEntry, position: Int) {
             val ctx = binding.root.context
             val metrics = ctx.resources.displayMetrics
             val density = metrics.density
@@ -326,6 +336,22 @@ class RecentsAdapter(
                     surfaceLp.width = ViewGroup.LayoutParams.MATCH_PARENT
                     surfaceLp.height = cardH
                 }
+                RecentsLayoutMode.SLIDE -> {
+                    val cardW = (hostW * 0.72f).roundToInt().coerceIn(
+                        (236f * density).roundToInt(),
+                        (372f * density).roundToInt()
+                    )
+                    val cardH = (hostH * 0.74f).roundToInt().coerceIn(
+                        (310f * density).roundToInt(),
+                        (548f * density).roundToInt()
+                    )
+                    val hMargin = (6f * density).roundToInt()
+                    rootLp.width = cardW
+                    rootLp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    rootLp.setMargins(hMargin, (6f * density).roundToInt(), hMargin, (6f * density).roundToInt())
+                    surfaceLp.width = ViewGroup.LayoutParams.MATCH_PARENT
+                    surfaceLp.height = cardH
+                }
             }
             binding.recentCardRoot.layoutParams = rootLp
             binding.recentCardSurface.layoutParams = surfaceLp
@@ -348,33 +374,54 @@ class RecentsAdapter(
                 themeConfig = themeConfig
             )
 
-            // Full-bleed last-page preview drawable (always populated — never blank glass shells)
-            val cleanSub = entry.previewSubtitle.takeIf { it.isNotBlank() && !looksLikePackageName(it) }
-                ?: entry.initialUrl?.takeIf { it.isNotBlank() && !looksLikePackageName(it) }
-                ?: ""
-            binding.recentCardFallbackPreview.setImageDrawable(
-                RecentsLastPagePreviewDrawable(
-                    context = ctx,
-                    appTitle = displayLabel,
-                    packageName = entry.packageName,
-                    subtitle = cleanSub,
-                    launchModeTag = entry.launchModeTag
-                )
-            )
             // Keep preview slightly oversized so inner ±6px parallax never exposes bare edges
             binding.recentCardPreviewLayer.scaleX = 1.045f
             binding.recentCardPreviewLayer.scaleY = 1.045f
 
-            // Overlay real captured snapshot bitmap when cached in RecentsSnapshotStore
-            val snapshot = RecentsSnapshotStore.get(ctx, entry.packageName)
-            if (snapshot != null) {
+            val isPrivacyBlocked = recentsConfig.isPackageBlurred(entry.packageName)
+            val isWithinRealLimit = position < recentsConfig.realThumbnailLimit
+            val snapshot = if (!isPrivacyBlocked && isWithinRealLimit && recentsConfig.previewMode != com.example.model.RecentsPreviewMode.ALL_BLURRED) {
+                RecentsSnapshotStore.get(ctx, entry.packageName)
+            } else {
+                null
+            }
+            val showBlurCard = isPrivacyBlocked || snapshot == null
+
+            if (snapshot != null && !isPrivacyBlocked) {
+                // Real captured thumbnail (lazy-loaded from filesDir/recents_cache/)
                 binding.recentCardSnapshotImage.setImageBitmap(snapshot)
                 binding.recentCardSnapshotImage.visibility = View.VISIBLE
                 binding.recentCardFallbackPreview.visibility = View.GONE
+                binding.recentCardBlurOverlay.visibility = View.GONE
             } else {
+                // Lightweight zero-bitmap color-coded Blur Card with prominent icon & title
                 binding.recentCardSnapshotImage.setImageDrawable(null)
                 binding.recentCardSnapshotImage.visibility = View.GONE
+                binding.recentCardFallbackPreview.setImageDrawable(
+                    RecentsBlurCardDrawable(
+                        context = ctx,
+                        packageName = entry.packageName,
+                        appTitle = displayLabel
+                    )
+                )
                 binding.recentCardFallbackPreview.visibility = View.VISIBLE
+                binding.recentCardBlurOverlay.visibility = View.VISIBLE
+                binding.recentCardBlurCenterIcon.bindIcon(
+                    key = "recents_blur_${entry.packageName}",
+                    drawable = appItem?.icon,
+                    style = iconStyle,
+                    tintOverride = tintOverride,
+                    iconScale = 0.66f,
+                    themeConfig = themeConfig
+                )
+                binding.recentCardBlurCenterTitle.text = displayLabel
+                binding.recentCardBlurCenterStatus.setText(
+                    if (isPrivacyBlocked || !recentsConfig.canCapturePackage(entry.packageName)) {
+                        R.string.recents_blur_card_privacy
+                    } else {
+                        R.string.recents_blur_card_light
+                    }
+                )
             }
 
             // Compact mode pill (hidden on non-focused Stack cards via badgeAlpha)
@@ -407,16 +454,12 @@ class RecentsAdapter(
                 cornerRadiusDp = 26f
             )
 
-            // Evaluate privacy blur strictly via previewMode + blurredPackages
-            // Clear cards show only that package's cached snapshot or identity-bound glass fallback
-            isPrivacyBlurred = recentsConfig.isPackageBlurred(entry.packageName)
-            binding.recentCardBlurOverlay.visibility = if (isPrivacyBlurred) View.VISIBLE else View.GONE
-
+            isPrivacyBlurred = showBlurCard
             lastBlurLevel = -1
             if (allowHardwareBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try {
                     binding.recentCardPreviewLayer.setRenderEffect(
-                        if (isPrivacyBlurred) privacyBlurEffect else null
+                        if (isPrivacyBlocked && snapshot != null) privacyBlurEffect else null
                     )
                     if (!isPrivacyBlurred) lastBlurLevel = 0
                 } catch (_: Throwable) {

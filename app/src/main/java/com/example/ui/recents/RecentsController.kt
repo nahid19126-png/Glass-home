@@ -47,7 +47,7 @@ class RecentsController(
             .scaleX(1.07f)
             .scaleY(1.07f)
             .alpha(0f)
-            .setDuration(150L)
+            .setDuration(currentConfig.durationMs(150L))
             .setInterpolator(smoothInterpolator)
             .withEndAction {
                 cardView.scaleX = 1f
@@ -62,7 +62,10 @@ class RecentsController(
     private val stackHelper: RecentsStackHelper = RecentsStackHelper(
         context = context,
         recyclerView = binding.recentsRecyclerView,
-        adapter = adapter
+        adapter = adapter,
+        onScrollIdleVisiblePackages = { visible ->
+            RecentsSnapshotStore.trimOffScreen(visible)
+        }
     ) { position ->
         val item = adapter.getItemAt(position) ?: return@RecentsStackHelper
         RecentsSnapshotStore.remove(context, item.packageName)
@@ -148,13 +151,18 @@ class RecentsController(
     }
 
     fun updateState(config: RecentsConfig, entries: List<RecentAppEntry>) {
-        val modeChanged = config.layoutMode != currentConfig.layoutMode
-        currentConfig = config
+        val safeConfig = config.sanitized()
+        val modeChanged = safeConfig.layoutMode != currentConfig.layoutMode
+        if (safeConfig.realThumbnailLimit < currentConfig.realThumbnailLimit) {
+            RecentsSnapshotStore.enforceLimit(context, safeConfig.realThumbnailLimit)
+        }
+        currentConfig = safeConfig
         currentEntries = entries
+        stackHelper.setAnimationDurationScale(safeConfig.animationSpeed.durationScale)
 
         binding.recentMemoryStatusText.visibility =
-            if (config.showMemoryStatus) View.VISIBLE else View.GONE
-        if (config.showMemoryStatus) {
+            if (safeConfig.showMemoryStatus) View.VISIBLE else View.GONE
+        if (safeConfig.showMemoryStatus) {
             refreshMemoryStatus()
         }
 
@@ -164,7 +172,7 @@ class RecentsController(
         binding.btnRecentsClearAll.visibility = if (hasItems) View.VISIBLE else View.GONE
 
         if (modeChanged) {
-            stackHelper.applyLayoutMode(config.layoutMode)
+            stackHelper.applyLayoutMode(safeConfig.layoutMode)
         }
         refreshAdapter()
         binding.recentsRecyclerView.post {
@@ -199,7 +207,7 @@ class RecentsController(
             .alpha(1f)
             .scaleX(1f)
             .scaleY(1f)
-            .setDuration(220L)
+            .setDuration(currentConfig.durationMs(220L))
             .setInterpolator(smoothInterpolator)
             .start()
 
@@ -219,7 +227,7 @@ class RecentsController(
             .alpha(0f)
             .scaleX(0.97f)
             .scaleY(0.97f)
-            .setDuration(160L)
+            .setDuration(currentConfig.durationMs(160L))
             .setInterpolator(DecelerateInterpolator())
             .withEndAction {
                 if (!isOpenState) {
@@ -234,14 +242,15 @@ class RecentsController(
     }
 
     /**
-     * Staggered 45ms per-card exit cascade upward with fade & scale-down, then clears tasks and returns to Home.
+     * Staggered per-card exit cascade upward with fade & scale-down, then deletes all cached
+     * thumbnails from filesDir/recents_cache/, clears recent entries, and returns to Home.
      */
     private fun performStaggeredClearAll() {
         if (isClearingCascade) return
         val rv = binding.recentsRecyclerView
         val childCount = rv.childCount
         if (childCount == 0 || currentEntries.isEmpty()) {
-            RecentsSnapshotStore.clear()
+            RecentsSnapshotStore.clear(context)
             prefs.clearRecentApps()
             close()
             return
@@ -251,10 +260,12 @@ class RecentsController(
         val density = context.resources.displayMetrics.density
         val exitOffsetY = -56f * density
         val maxAnimCount = minOf(childCount, 4)
+        val stepDelay = currentConfig.durationMs(42L)
+        val cardDuration = currentConfig.durationMs(150L)
 
         for (i in 0 until childCount) {
             val child = rv.getChildAt(i) ?: continue
-            val delayMs = (i.coerceAtMost(maxAnimCount - 1) * 42L)
+            val delayMs = i.coerceAtMost(maxAnimCount - 1) * stepDelay
             child.animate().cancel()
             child.animate()
                 .translationY(exitOffsetY)
@@ -262,15 +273,14 @@ class RecentsController(
                 .scaleY(0.90f)
                 .alpha(0f)
                 .setStartDelay(delayMs)
-                .setDuration(150L)
+                .setDuration(cardDuration)
                 .setInterpolator(smoothInterpolator)
                 .start()
         }
 
-        // Complete clear & close cleanly within ~280ms total so Home returns crisply
-        val totalWaitMs = ((maxAnimCount - 1) * 42L + 110L).coerceAtMost(240L)
+        val totalWaitMs = ((maxAnimCount - 1) * stepDelay + currentConfig.durationMs(110L)).coerceAtMost(260L)
         rv.postDelayed({
-            RecentsSnapshotStore.clear()
+            RecentsSnapshotStore.clear(context)
             prefs.clearRecentApps()
             for (i in 0 until rv.childCount) {
                 val child = rv.getChildAt(i) ?: continue

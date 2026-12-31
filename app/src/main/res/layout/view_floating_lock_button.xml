@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/floatingLockButtonRoot"
+    android:layout_width="52dp"
+    android:layout_height="52dp"
+    android:layout_gravity="top|start"
+    android:clickable="true"
+    android:contentDescription="@string/floating_lock_cd"
+    android:elevation="30dp"
+    android:focusable="true"
+    android:minWidth="48dp"
+    android:minHeight="48dp"
+    android:visibility="gone">
+
+    <View
+        android:id="@+id/floatingLockButtonBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ImageView
+        android:id="@+id/floatingLockButtonIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_aod_lock"
+        app:tint="@color/white" />
+
+</FrameLayout>

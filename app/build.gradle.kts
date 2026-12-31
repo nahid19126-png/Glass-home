@@ -98,6 +98,9 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
 
+  // Offline on-device ML Kit Subject Segmentation (Auto 3-Layer Depth Wallpaper)
+  implementation(libs.play.services.mlkit.subject.segmentation)
+
   // Firebase AI Logic & App Check
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.ai)

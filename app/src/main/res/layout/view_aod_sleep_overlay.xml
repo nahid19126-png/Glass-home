@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/aodSleepRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:clickable="true"
+    android:elevation="44dp"
+    android:focusable="true"
+    android:importantForAccessibility="yes"
+    android:visibility="gone">
+
+    <!-- AOD Content (zero blur overhead; pure black canvas) -->
+    <LinearLayout
+        android:id="@+id/aodContentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="96dp"
+        android:visibility="gone">
+
+        <!-- Optional Custom Top Graphic / Monogram -->
+        <ImageView
+            android:id="@+id/aodGraphicImage"
+            android:layout_width="136dp"
+            android:layout_height="156dp"
+            android:layout_marginBottom="18dp"
+            android:contentDescription="@string/aod_top_graphic_cd"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <!-- Customizable Big Clock / Minimal Slim Clock -->
+        <com.example.ui.aod.AodClockDisplayView
+            android:id="@+id/aodClockView"
+            android:layout_width="match_parent"
+            android:layout_height="124dp" />
+
+        <!-- Compact Date / Day Header -->
+        <TextView
+            android:id="@+id/aodDateText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:textColor="#F8FAFC"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <!-- Compact Weather + Battery Row -->
+        <LinearLayout
+            android:id="@+id/aodInfoRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/aodTempText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-bold"
+                android:textColor="#F8FAFC"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/aodWeatherIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_aod_cloud" />
+
+            <ImageView
+                android:id="@+id/aodBatteryIcon"
+                android:layout_width="20dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="14dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_aod_battery" />
+
+            <TextView
+                android:id="@+id/aodBatteryText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:fontFamily="sans-serif-bold"
+                android:textColor="#F8FAFC"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Auto-Hiding Mini Music Widget (shown strictly when playing) -->
+        <LinearLayout
+            android:id="@+id/aodMusicWidgetRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:maxWidth="240dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_aod_music"
+                app:tint="#E2E8F0" />
+
+            <TextView
+                android:id="@+id/aodMusicTrackText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:maxWidth="200dp"
+                android:textColor="#E2E8F0"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- Small Colored Notification App Icons Row -->
+        <LinearLayout
+            android:id="@+id/aodNotifIconsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Movable & Resizable Fake In-Display Fingerprint Circle Indicator -->
+    <FrameLayout
+        android:id="@+id/aodFingerprintContainer"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="56dp"
+        android:clickable="true"
+        android:contentDescription="@string/aod_fingerprint_cd"
+        android:focusable="true"
+        android:visibility="invisible">
+
+        <View
+            android:id="@+id/aodFingerprintRingOuter"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/aodFingerprintRing"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_aod_fp_ring" />
+
+        <com.example.ui.fingerprint.VirtualFingerprintView
+            android:id="@+id/aodFingerprintScanner"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+    <!-- Lightweight zero-permission brightness dimmer overlay (no global OS setting mutation) -->
+    <View
+        android:id="@+id/aodBrightnessDimScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.0"
+        android:background="#000000"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+
+</FrameLayout>

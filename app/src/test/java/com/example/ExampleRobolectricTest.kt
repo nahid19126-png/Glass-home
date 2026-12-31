@@ -1756,39 +1756,36 @@ class ExampleRobolectricTest {
 
         val startedIntent = org.robolectric.Shadows.shadowOf(settingsActivity).nextStartedActivity
         assertEquals(
-            com.example.ui.settings.LauncherSettingsDetailActivity.SECTION_RECENT_APPS,
-            startedIntent.getStringExtra(com.example.ui.settings.LauncherSettingsDetailActivity.EXTRA_SECTION)
+            com.example.ui.recents.RecentsSettingsActivity::class.java.name,
+            startedIntent.component?.className
         )
 
-        val detailActivity = org.robolectric.Robolectric.buildActivity(
-            com.example.ui.settings.LauncherSettingsDetailActivity::class.java,
+        val recentsSettings = org.robolectric.Robolectric.buildActivity(
+            com.example.ui.recents.RecentsSettingsActivity::class.java,
             startedIntent
         ).setup().get()
 
         assertEquals(
             android.view.View.VISIBLE,
-            detailActivity.findViewById<android.view.View>(R.id.detailRecentAppsSection).visibility
+            recentsSettings.findViewById<android.view.View>(R.id.cardStyleSection).visibility
         )
 
         // Default is Stack
         assertEquals(com.example.model.RecentsLayoutMode.STACK, prefs.recentsConfig.value.layoutMode)
 
-        // Switch to Vertically & Horizontally
-        detailActivity.findViewById<android.view.View>(R.id.cardRecentsLayoutVertically).performClick()
-        assertEquals(com.example.model.RecentsLayoutMode.VERTICALLY, prefs.recentsConfig.value.layoutMode)
-
-        detailActivity.findViewById<android.view.View>(R.id.cardRecentsLayoutHorizontally).performClick()
+        // Switch to Standard (Horizontally) & Slide & back to Stack
+        recentsSettings.findViewById<android.view.View>(R.id.cardStyleStandard).performClick()
         assertEquals(com.example.model.RecentsLayoutMode.HORIZONTALLY, prefs.recentsConfig.value.layoutMode)
 
-        // Toggle Show memory status & Blur app previews switches
-        val switchMem = detailActivity.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(
-            R.id.switchShowMemoryStatus
-        )
-        val switchBlur = detailActivity.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(
-            R.id.switchBlurAppPreviews
+        recentsSettings.findViewById<android.view.View>(R.id.cardStyleSlide).performClick()
+        assertEquals(com.example.model.RecentsLayoutMode.SLIDE, prefs.recentsConfig.value.layoutMode)
+
+        // Toggle Show memory status & All Blur Cards privacy mode
+        val switchMem = recentsSettings.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(
+            R.id.switchShowMemory
         )
         switchMem.isChecked = false
-        switchBlur.isChecked = true
+        recentsSettings.findViewById<com.google.android.material.chip.Chip>(R.id.chipPrivacyAllBlur).isChecked = true
         assertFalse(prefs.recentsConfig.value.showMemoryStatus)
         assertTrue(prefs.recentsConfig.value.blurAppPreviews)
     }
@@ -1816,6 +1813,16 @@ class ExampleRobolectricTest {
         )
         prefs.recordRecentApp(notesItem, launchModeTag = com.example.model.RecentAppEntry.MODE_POPUP, previewSubtitle = "Sprint Notes")
         prefs.recordRecentApp(chromeItem, launchModeTag = com.example.model.RecentAppEntry.MODE_FULLSCREEN, previewSubtitle = "https://www.google.com")
+        val sampleThumb = android.graphics.Bitmap.createBitmap(160, 260, android.graphics.Bitmap.Config.ARGB_8888).apply {
+            eraseColor(android.graphics.Color.rgb(46, 134, 222))
+        }
+        com.example.ui.recents.RecentsSnapshotStore.putThumbnail(
+            context,
+            notesItem.packageName,
+            sampleThumb,
+            maxRealThumbnails = 3
+        )
+        sampleThumb.recycle()
 
         val controller = org.robolectric.Robolectric.buildActivity(
             com.example.ui.launcher.MainActivity::class.java
@@ -1875,10 +1882,11 @@ class ExampleRobolectricTest {
         assertEquals(2, (recycler.layoutManager as androidx.recyclerview.widget.GridLayoutManager).spanCount)
         assertEquals(android.view.View.GONE, memoryText.visibility)
 
-        // Tap Clear All (X) -> empties recent apps and closes Recents cleanly
+        // Tap Clear All (X) -> empties recent apps, wipes disk cache, and closes Recents cleanly
         clearAllBtn.performClick()
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300))
         assertTrue(prefs.recentApps.value.isEmpty())
+        assertEquals(0, com.example.ui.recents.RecentsSnapshotStore.getCachedFileCount(context))
 
         val recentsField = com.example.ui.launcher.MainActivity::class.java.getDeclaredField("recentsController")
         recentsField.isAccessible = true

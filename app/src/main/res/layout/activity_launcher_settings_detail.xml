@@ -721,6 +721,11 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- Card 2b: Offline Auto 3-Layer Depth Wallpaper (ML Kit Subject Segmentation) -->
+                <include
+                    android:id="@+id/autoDepthCardInclude"
+                    layout="@layout/view_auto_depth_card" />
+
                 <!-- Card 3: 3-Layer / 4-Layer Depth & Fit Controls -->
                 <LinearLayout
                     android:id="@+id/cardDepthControls"
@@ -2689,6 +2694,10 @@
                         android:layout_marginTop="10dp"
                         android:contentDescription="@string/fp_preview_hint" />
                 </LinearLayout>
+
+                <include
+                    android:id="@+id/aodSettingsCardInclude"
+                    layout="@layout/view_aod_settings_card" />
             </LinearLayout>
 
             <!-- 5b. Dynamic Island Overlay & Cutout Alignment -->

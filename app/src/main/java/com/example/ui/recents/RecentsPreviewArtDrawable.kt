@@ -80,6 +80,7 @@ class RecentsPreviewArtDrawable(
             RecentsLayoutMode.VERTICALLY -> drawVerticalGridPreview(canvas, outerRect.left, outerRect.top, innerW, innerH)
             RecentsLayoutMode.HORIZONTALLY -> drawHorizontalPreview(canvas, outerRect.left, outerRect.top, innerW, innerH)
             RecentsLayoutMode.STACK -> drawStackPreview(canvas, outerRect.left, outerRect.top, innerW, innerH)
+            RecentsLayoutMode.SLIDE -> drawSlidePreview(canvas, outerRect.left, outerRect.top, innerW, innerH)
         }
 
         canvas.restore()
@@ -154,6 +155,17 @@ class RecentsPreviewArtDrawable(
         )
         // Front active card
         drawMiniAppBlock(canvas, frontLeft, frontTop, frontW, frontH, alpha = 185)
+    }
+
+    private fun drawSlidePreview(canvas: Canvas, ox: Float, oy: Float, w: Float, h: Float) {
+        val cardW = w * 0.56f
+        val cardH = h * 0.58f
+        val top = oy + h * 0.22f
+        val centerLeft = ox + (w - cardW) * 0.5f
+
+        drawMiniAppBlock(canvas, centerLeft - w * 0.24f, top + h * 0.04f, cardW * 0.90f, cardH * 0.90f, alpha = 105)
+        drawMiniAppBlock(canvas, centerLeft + w * 0.24f + cardW * 0.10f, top + h * 0.04f, cardW * 0.90f, cardH * 0.90f, alpha = 105)
+        drawMiniAppBlock(canvas, centerLeft, top, cardW, cardH, alpha = 190)
     }
 
     private fun drawMiniAppBlock(

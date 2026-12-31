@@ -25,11 +25,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import com.example.R
 import com.example.ai.DepthWallpaperComposer
+import com.example.data.AodRepository
+import com.example.data.AutoDepthWallpaperRepository
 import com.example.data.DynamicIslandEventBus
 import com.example.data.GlassNotificationListenerService
 import com.example.data.LauncherPreferences
 import com.example.data.SystemControlRepository
 import com.example.databinding.ViewLockScreenBinding
+import com.example.model.AutoDepthProcessingState
+import com.example.model.AutoDepthWallpaperState
 import com.example.model.ClampedFingerprintPlacement
 import com.example.model.ControlPanelBarConfig
 import com.example.model.DepthLayerMode
@@ -51,6 +55,7 @@ import com.example.ui.fingerprint.VirtualFingerprintView
 import com.example.ui.glass.Black3dGlyphDrawableFactory
 import com.example.ui.glass.LiquidGlassSurfaceHelper
 import com.example.ui.glass.LiquidGlassTouchHelper
+import com.example.ui.glass.WallpaperParallaxController
 import com.example.ui.glass.WallpaperRenderer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +84,8 @@ class LockScreenController(
     private val onCameraShortcutRequested: () -> Unit,
     private val onVisibilityChanged: (Boolean) -> Unit,
     private val onOpenNotificationCenterRequested: () -> Unit = {},
-    private val onUnlockTransitionStarted: () -> Unit = {}
+    private val onUnlockTransitionStarted: () -> Unit = {},
+    private val onPickAutoDepthPhotoRequested: () -> Unit = {}
 ) {
 
     private enum class EditorMode {
@@ -89,7 +95,9 @@ class LockScreenController(
     }
 
     private val timeFormat = SimpleDateFormat("h:mm", Locale.getDefault())
+    private val secondsFormat = SimpleDateFormat("ss", Locale.getDefault())
     private val dateFormat = SimpleDateFormat("EEE, d MMMM", Locale.getDefault())
+    private val aodRepo: AodRepository by lazy { AodRepository.getInstance(context) }
     private val smoothUnlockInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 
     private var locked = false
@@ -120,6 +128,18 @@ class LockScreenController(
     private var clockResizeStartY = 0f
     private var clockResizeStartScale = 1f
     private var swatchViews: List<Pair<Int, FrameLayout>> = emptyList()
+    private val autoDepthRepo = AutoDepthWallpaperRepository.getInstance(context)
+    private var currentAutoDepthState: AutoDepthWallpaperState = autoDepthRepo.livePreviewState.value
+    private var lastAutoDepthWallpaperId: String? = null
+    private var lastAutoDepthSubjectShown: Boolean? = null
+    private var isSyncingAutoDepthSheet = false
+    private val lockParallaxController = WallpaperParallaxController(
+        context = context,
+        farLayer = binding.lockWallpaperFar,
+        midLayer = binding.lockWallpaperMid,
+        foreLayer = binding.lockWallpaperFore
+    )
+    private var lockParallaxExternalPaused = false
 
     private val carouselAdapter = LockCollectionCarouselAdapter { chosen ->
         prefs.setActiveLockCollectionId(chosen.id)
@@ -139,8 +159,10 @@ class LockScreenController(
         applyNotificationBarConfig(currentBarConfig)
         updateDepthWallpaperConfig(depthConfig)
         applyCollectionVisuals(activeCollection)
+        bindAutoDepthState(currentAutoDepthState)
         refreshClock()
         refreshFlashlightUi()
+        syncLockParallaxState()
     }
 
     fun isLocked(): Boolean = locked
@@ -219,7 +241,9 @@ class LockScreenController(
         root.post {
             syncClockEditOverlayPosition()
             positionFingerprintInSafeZone()
+            clampSheetMaxHeight()
         }
+        syncLockParallaxState()
         onVisibilityChanged(true)
     }
 
@@ -288,6 +312,44 @@ class LockScreenController(
             onUnlocked()
             afterUnlockAction?.invoke()
         }
+        syncLockParallaxState()
+    }
+
+    fun onHostResume() {
+        syncLockParallaxState()
+        if (locked && !lockParallaxExternalPaused && editorMode == EditorMode.NONE) {
+            lockParallaxController.onHostResume()
+        }
+    }
+
+    fun onHostPause() {
+        lockParallaxController.onHostPause()
+    }
+
+    fun setParallaxPaused(paused: Boolean) {
+        lockParallaxExternalPaused = paused
+        syncLockParallaxState()
+    }
+
+    private fun syncLockParallaxState() {
+        val allowParallax = currentAutoDepthState.parallaxEnabled &&
+            prefs.layoutConfig.value.wallpaperParallaxEnabled
+        lockParallaxController.setConfig(
+            enabled = allowParallax,
+            intensity = prefs.layoutConfig.value.wallpaperParallaxIntensity
+        )
+        lockParallaxController.setPaused(!locked || lockParallaxExternalPaused || editorMode != EditorMode.NONE)
+    }
+
+    private fun clampSheetMaxHeight() {
+        val rootH = binding.lockScreenRoot.height
+        if (rootH <= 0) return
+        val maxScrollH = (rootH * 0.42f).roundToInt().coerceAtLeast(220)
+        val lp = binding.lockFontColorScroll.layoutParams ?: return
+        if (lp.height != maxScrollH) {
+            lp.height = maxScrollH
+            binding.lockFontColorScroll.layoutParams = lp
+        }
     }
 
     fun handleBackPressed(): Boolean {
@@ -340,8 +402,14 @@ class LockScreenController(
         updateCustomizeBadgesVisibility(true)
         applyCollectionVisuals(working)
         syncFontColorSheetUi(working)
+        syncAutoDepthSheetUi(autoDepthRepo.livePreviewState.value)
+        syncAutoDepthProcessingUi(autoDepthRepo.processingState.value)
         applyEditorLayerIsolation()
-        binding.lockScreenRoot.post { syncClockEditOverlayPosition() }
+        syncLockParallaxState()
+        binding.lockScreenRoot.post {
+            syncClockEditOverlayPosition()
+            clampSheetMaxHeight()
+        }
         onVisibilityChanged(true)
     }
 
@@ -485,6 +553,9 @@ class LockScreenController(
                 prefs.updateLockCollectionPreset(edited)
                 activeCollection = edited
             }
+            autoDepthRepo.applyLiveDraft()
+        } else {
+            autoDepthRepo.discardLiveDraft()
         }
         draftCollection = null
         editorMode = EditorMode.NONE
@@ -500,6 +571,7 @@ class LockScreenController(
         updateCustomizeBadgesVisibility(false)
         applyCollectionVisuals(activeCollection)
         applyEditorLayerIsolation()
+        syncLockParallaxState()
         onVisibilityChanged(locked)
     }
 
@@ -516,17 +588,32 @@ class LockScreenController(
 
     fun refreshClock() {
         val now = Date()
+        val aodCfg = try { aodRepo.currentConfig } catch (_: Throwable) { null }
         val split = LockDepthGeometryMath.formatSplitClock(
             date = now,
             is24Hour = DateFormat.is24HourFormat(context)
         )
+        val combinedText = if (aodCfg?.lockShowSeconds == true) {
+            "${split.combinedText}:${secondsFormat.format(now)}"
+        } else {
+            split.combinedText
+        }
         val dateStr = dateFormat.format(now)
-        binding.lockDepthClockView.setTimeText(split.combinedText)
+        binding.lockDepthClockView.setTimeText(combinedText)
         binding.lockHourClockView.setTimeText(split.hourText)
         binding.lockMinuteClockView.setTimeText(split.minuteText)
         binding.lockDateText.text = dateStr
-        binding.lockCollapsedTimeText.text = split.combinedText
+        val dateScale = aodCfg?.lockDateScale ?: 1.0f
+        binding.lockDateText.scaleX = dateScale
+        binding.lockDateText.scaleY = dateScale
+        binding.lockCollapsedTimeText.text = combinedText
         binding.lockCollapsedDateText.text = dateStr
+        if (aodCfg != null) {
+            binding.lockStatusWidgetsRow.visibility =
+                if (aodCfg.lockWidgetStripEnabled) View.VISIBLE else View.GONE
+            binding.lockFingerprintContainer.scaleX = aodCfg.fingerprintScale
+            binding.lockFingerprintContainer.scaleY = aodCfg.fingerprintScale
+        }
     }
 
     private fun refreshBatteryWidget() {
@@ -721,9 +808,11 @@ class LockScreenController(
         val density = context.resources.displayMetrics.density
         // Exact Z-Order: Background (0dp) < Minute/Combined (2dp) < Subject (4dp) < Hour (5dp) < Edit (5.5dp) < UI (6dp) < Bottom/FP (8dp)
         // Strict Depth Honesty: Minute stays strictly at 2dp (never auto-unmasked above Subject even when scaled tiny).
+        val effectiveSubjectEnabled = subjectDepthEnabled &&
+            (!currentAutoDepthState.isCustomWallpaperActiveForLock || currentAutoDepthState.isDepthActiveForLock)
         binding.lockWallpaperBackContainer.elevation = LockDepthGeometryMath.Z_WALLPAPER_BACKGROUND_DP * density
         binding.lockClockContainer.elevation = LockDepthGeometryMath.Z_MINUTE_CLOCK_OR_COMBINED_DP * density
-        binding.lockWallpaperForeContainer.elevation = if (subjectDepthEnabled) {
+        binding.lockWallpaperForeContainer.elevation = if (effectiveSubjectEnabled) {
             LockDepthGeometryMath.Z_FOREGROUND_SUBJECT_DP * density
         } else {
             LockDepthGeometryMath.Z_SUBJECT_DISABLED_BELOW_CLOCK_DP * density
@@ -732,6 +821,136 @@ class LockScreenController(
         binding.lockClockEditOverlay.elevation = LockDepthGeometryMath.Z_CLOCK_EDIT_OVERLAY_DP * density
         binding.lockForegroundUi.elevation = LockDepthGeometryMath.Z_LOCK_FOREGROUND_UI_DP * density
         binding.lockBottomDockLayer.elevation = LockDepthGeometryMath.Z_LOCK_BOTTOM_DOCK_AND_FP_DP * density
+    }
+
+    /**
+     * Binds shared offline Auto 3-Layer Depth Wallpaper state from cache ONLY.
+     * NEVER invokes ML Kit segmentation on unlock, resume, or swipe.
+     */
+    fun bindAutoDepthState(state: AutoDepthWallpaperState) {
+        val safe = state.clamped()
+        currentAutoDepthState = safe
+        applyDepthLayerElevations()
+        syncLockParallaxState()
+
+        if (safe.isCustomWallpaperActiveForLock && !safe.wallpaperId.isNullOrBlank()) {
+            val needReload = lastAutoDepthWallpaperId != safe.wallpaperId ||
+                lastAutoDepthSubjectShown != safe.isDepthActiveForLock
+            if (needReload) {
+                lastAutoDepthWallpaperId = safe.wallpaperId
+                lastAutoDepthSubjectShown = safe.isDepthActiveForLock
+                val targetId = safe.wallpaperId
+                val showSubject = safe.isDepthActiveForLock
+                coroutineScope.launch(Dispatchers.IO) {
+                    val cached = autoDepthRepo.loadCachedBitmaps(targetId)
+                    withContext(Dispatchers.Main) {
+                        if (currentAutoDepthState.wallpaperId != targetId || !currentAutoDepthState.applyToLockScreen) {
+                            return@withContext
+                        }
+                        if (cached?.original != null) {
+                            cachedCustomSubjectBitmap = null
+                            binding.lockWallpaperFar.setImageBitmap(cached.original)
+                            binding.lockWallpaperMid.setImageDrawable(null)
+                            if (showSubject && cached.subject != null) {
+                                binding.lockWallpaperFore.setImageBitmap(cached.subject)
+                                binding.lockWallpaperFore.visibility = View.VISIBLE
+                                binding.lockWallpaperFore.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                            } else {
+                                binding.lockWallpaperFore.setImageDrawable(null)
+                                binding.lockWallpaperFore.visibility = View.GONE
+                            }
+                        } else {
+                            bindWallpaper(lastWallpaperPreset, lastCustomWallpaperUri, lastActiveAiWallpaper)
+                        }
+                    }
+                }
+            } else {
+                binding.lockWallpaperFore.visibility = if (safe.isDepthActiveForLock) View.VISIBLE else View.GONE
+            }
+        } else if (lastAutoDepthWallpaperId != null) {
+            lastAutoDepthWallpaperId = null
+            lastAutoDepthSubjectShown = null
+            binding.lockWallpaperFore.visibility = View.VISIBLE
+            bindWallpaper(lastWallpaperPreset, lastCustomWallpaperUri, lastActiveAiWallpaper)
+        }
+
+        // Apply live clockOffsetY & clockScale from shared state
+        val rootH = binding.lockScreenRoot.height.takeIf { it > 0 }?.toFloat()
+            ?: context.resources.displayMetrics.heightPixels.toFloat()
+        if (safe.isCustomWallpaperActiveForLock) {
+            binding.lockClockContainer.translationY = safe.clockOffsetY * rootH
+            val activeOrDraft = draftCollection ?: activeCollection
+            if (depthConfig.mode != DepthLayerMode.FOUR_LAYER) {
+                val clockView = binding.lockDepthClockView
+                clockView.pivotX = clockView.width * 0.5f
+                clockView.pivotY = 0f
+                clockView.scaleX = safe.clockScale
+                clockView.scaleY = safe.clockScale
+            } else {
+                applyCollectionVisuals(activeOrDraft)
+            }
+        } else {
+            binding.lockClockContainer.translationY = 0f
+        }
+
+        if (editorMode == EditorMode.CUSTOMIZE) {
+            syncAutoDepthSheetUi(safe)
+        }
+        binding.lockScreenRoot.post {
+            syncClockEditOverlayPosition()
+            positionFingerprintInSafeZone()
+        }
+    }
+
+    fun syncAutoDepthProcessingUi(proc: AutoDepthProcessingState) {
+        binding.lockAutoDepthProgressRow.visibility = if (proc.isProcessing) View.VISIBLE else View.GONE
+        binding.tvLockAutoDepthProgress.text = proc.message.orEmpty()
+        binding.btnLockPickAutoDepth.isEnabled = !proc.isProcessing
+    }
+
+    private fun syncAutoDepthSheetUi(state: AutoDepthWallpaperState) {
+        isSyncingAutoDepthSheet = true
+        val safe = state.clamped()
+        val density = context.resources.displayMetrics.density
+
+        binding.switchLockAutoDepth.isEnabled = safe.hasSubject
+        binding.switchLockAutoDepth.isChecked = safe.depthEnabled && safe.hasSubject
+        binding.btnLockRemoveAutoDepth.isEnabled = safe.hasSubject && safe.depthEnabled
+        binding.btnLockRevertNormalWallpaper.isEnabled = !safe.wallpaperId.isNullOrBlank()
+
+        binding.tvLockAutoDepthStatus.setText(
+            when {
+                safe.wallpaperId.isNullOrBlank() -> R.string.auto_depth_status_none
+                safe.hasSubject && safe.depthEnabled -> R.string.auto_depth_status_ready
+                else -> R.string.auto_depth_status_normal
+            }
+        )
+
+        fun pillBg(selected: Boolean) = if (selected) {
+            GradientDrawable().apply {
+                cornerRadius = 999f
+                setColor(0x48FFFFFF)
+                setStroke((1f * density).toInt().coerceAtLeast(1), 0x66FFFFFF)
+            }
+        } else null
+
+        binding.tabLockAutoDepthTargetLock.background = pillBg(safe.applyToLockScreen)
+        binding.tabLockAutoDepthTargetHome.background = pillBg(safe.applyToHomeScreen)
+        binding.tabLockAutoDepthParallax.background = pillBg(safe.parallaxEnabled)
+
+        val snappedOffY = ((safe.clockOffsetY * 100f).roundToInt() / 100f)
+            .coerceIn(AutoDepthWallpaperState.MIN_CLOCK_OFFSET_Y, AutoDepthWallpaperState.MAX_CLOCK_OFFSET_Y)
+        binding.sliderLockAutoDepthOffsetY.value = snappedOffY
+        binding.labelLockAutoDepthOffsetY.text =
+            "${context.getString(R.string.auto_depth_clock_offset_y_label)}: ${(snappedOffY * 100f).roundToInt()}%"
+
+        if (safe.isCustomWallpaperActiveForLock && depthConfig.mode != DepthLayerMode.FOUR_LAYER) {
+            binding.sliderLockClockSize.value = safe.clockScale.coerceIn(
+                AutoDepthWallpaperState.MIN_CLOCK_SCALE,
+                AutoDepthWallpaperState.MAX_CLOCK_SCALE
+            )
+        }
+        isSyncingAutoDepthSheet = false
     }
 
     private fun applySubjectLayerTransform() {
@@ -765,6 +984,12 @@ class LockScreenController(
         lastCustomWallpaperUri = customUri
         lastActiveAiWallpaper = activeAiItem
         lastLoadedPresetWallpaper = null
+
+        // If an offline Auto 3-Layer Depth wallpaper is assigned to Lock Screen, keep displaying it from cache.
+        if (currentAutoDepthState.isCustomWallpaperActiveForLock) {
+            bindAutoDepthState(currentAutoDepthState)
+            return
+        }
 
         // Default Lock Screen aesthetic showcases Blue Silk Wave (or active collection's wallpaper preset)
         val effectivePreset = if (preset == WallpaperPreset.SYSTEM_LIVE) {
@@ -925,7 +1150,10 @@ class LockScreenController(
             binding.lockEditColorIndicator.visibility = View.GONE
         }
 
-        if (lastCustomWallpaperUri == null && lastActiveAiWallpaper == null) {
+        if (!currentAutoDepthState.isCustomWallpaperActiveForLock &&
+            lastCustomWallpaperUri == null &&
+            lastActiveAiWallpaper == null
+        ) {
             val targetPreset = if (lastWallpaperPreset == WallpaperPreset.SYSTEM_LIVE) {
                 preset.wallpaperPreset
             } else {
@@ -1543,7 +1771,11 @@ class LockScreenController(
 
         binding.sliderLockClockSize.setOnValueChangedListener { value, fromUser ->
             if (fromUser && !isSyncingEditorSheet) {
-                updateDraft { it.copy(clockScale = value.coerceIn(0.45f, 1.45f)) }
+                val clamped = value.coerceIn(0.45f, 1.45f)
+                updateDraft { it.copy(clockScale = clamped) }
+                if (currentAutoDepthState.isCustomWallpaperActiveForLock) {
+                    autoDepthRepo.updateLiveDraft { it.copy(clockScale = clamped) }
+                }
             }
         }
         binding.sliderLockHourSize.setOnValueChangedListener { value, fromUser ->
@@ -1612,6 +1844,55 @@ class LockScreenController(
             if (lastWallpaperPreset != WallpaperPreset.SYSTEM_LIVE) {
                 lastWallpaperPreset = WallpaperPreset.SYSTEM_LIVE
             }
+        }
+
+        // Auto 3-Layer Depth Wallpaper controls (two-way synced with Launcher Settings)
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(binding.switchLockAutoDepth)
+        binding.switchLockAutoDepth.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingAutoDepthSheet) return@setOnCheckedChangeListener
+            autoDepthRepo.updateLiveDraft { current ->
+                current.copy(depthEnabled = isChecked && current.hasSubject)
+            }
+        }
+        binding.btnLockPickAutoDepth.setOnClickListener {
+            onPickAutoDepthPhotoRequested()
+        }
+        binding.btnLockRemoveAutoDepth.setOnClickListener {
+            autoDepthRepo.removeDepth()
+        }
+        binding.btnLockRevertNormalWallpaper.setOnClickListener {
+            autoDepthRepo.revertToNormalWallpaper()
+        }
+        binding.tabLockAutoDepthTargetLock.setOnClickListener {
+            autoDepthRepo.updateLiveDraft { cur ->
+                val nextLock = !cur.applyToLockScreen
+                cur.copy(applyToLockScreen = nextLock || !cur.applyToHomeScreen)
+            }
+        }
+        binding.tabLockAutoDepthTargetHome.setOnClickListener {
+            autoDepthRepo.updateLiveDraft { cur ->
+                val nextHome = !cur.applyToHomeScreen
+                cur.copy(
+                    applyToHomeScreen = nextHome,
+                    applyToLockScreen = if (!nextHome && !cur.applyToLockScreen) true else cur.applyToLockScreen
+                )
+            }
+        }
+        binding.tabLockAutoDepthParallax.setOnClickListener {
+            autoDepthRepo.updateLiveDraft { cur -> cur.copy(parallaxEnabled = !cur.parallaxEnabled) }
+        }
+        binding.sliderLockAutoDepthOffsetY.setOnValueChangedListener { value, fromUser ->
+            if (fromUser && !isSyncingAutoDepthSheet) {
+                val snapped = ((value.coerceIn(
+                    AutoDepthWallpaperState.MIN_CLOCK_OFFSET_Y,
+                    AutoDepthWallpaperState.MAX_CLOCK_OFFSET_Y
+                ) * 100f).roundToInt() / 100f)
+                autoDepthRepo.updateLiveDraft { it.copy(clockOffsetY = snapped) }
+            }
+        }
+        binding.btnLockApplyAutoDepth.setOnClickListener {
+            autoDepthRepo.applyLiveDraft()
+            Toast.makeText(context, R.string.auto_depth_applied_toast, Toast.LENGTH_SHORT).show()
         }
     }
 

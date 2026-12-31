@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardAodSettings"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="14dp"
+    android:background="@drawable/bg_glass_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/aod_settings_title"
+        android:textColor="@color/glass_text_primary"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="10dp"
+        android:text="@string/aod_settings_sub"
+        android:textColor="@color/glass_text_secondary"
+        android:textSize="12sp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchAodEnabled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/aod_enable_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <LinearLayout
+        android:id="@+id/btnOpenAodClockPicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_glass_pill"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/aod_picker_row_title"
+                android:textColor="@color/glass_text_primary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/textAodCurrentPreset"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/aod_picker_row_sub"
+                android:textColor="@color/glass_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="#99FFFFFF" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="10dp"
+        android:background="#1AFFFFFF" />
+
+    <!-- Custom Top Graphic / Monogram (matches 43649.png) -->
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchAodShowTopGraphic"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/aod_show_graphic_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <TextView
+        android:id="@+id/textAodGraphicStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:text="@string/aod_graphic_none"
+        android:textColor="@color/glass_text_secondary"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickAodGraphic"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/aod_pick_graphic_btn" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClearAodGraphic"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:minHeight="48dp"
+            android:text="@string/aod_clear_graphic_btn" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="10dp"
+        android:background="#1AFFFFFF" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchAodShowDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/aod_show_date_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchAodShowWeatherBattery"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/aod_show_weather_battery_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchAodShowNotifIcons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/aod_show_notif_icons_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="10dp"
+        android:background="#1AFFFFFF" />
+
+    <!-- Sleep -> AOD Timing Sliders -->
+    <TextView
+        android:id="@+id/textAodDelayValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/aod_delay_label"
+        android:textColor="@color/glass_text_primary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderAodDelaySeconds"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="1.0"
+        android:value="3.0"
+        android:valueFrom="0.0"
+        android:valueTo="15.0" />
+
+    <TextView
+        android:id="@+id/textAodDurationValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/aod_duration_label"
+        android:textColor="@color/glass_text_primary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderAodDurationSeconds"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="1.0"
+        android:value="6.0"
+        android:valueFrom="3.0"
+        android:valueTo="30.0" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/aod_orientation_label"
+        android:textColor="@color/glass_text_primary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupAodOrientation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAodPortrait"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/aod_orientation_portrait" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipAodLandscape"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/aod_orientation_landscape" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="10dp"
+        android:background="#1AFFFFFF" />
+
+    <!-- Movable & Resizable Fake In-Display Fingerprint Circle -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/aod_fp_adjust_title"
+        android:textColor="@color/glass_text_primary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/textAodFpScaleValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/aod_fp_scale_label"
+        android:textColor="@color/glass_text_secondary"
+        android:textSize="12sp" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderAodFpScale"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="5.0"
+        android:value="100.0"
+        android:valueFrom="65.0"
+        android:valueTo="165.0" />
+
+    <TextView
+        android:id="@+id/textAodFpOffsetXValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/aod_fp_offset_x_label"
+        android:textColor="@color/glass_text_secondary"
+        android:textSize="12sp" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderAodFpOffsetX"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="1.0"
+        android:value="0.0"
+        android:valueFrom="-35.0"
+        android:valueTo="35.0" />
+
+    <TextView
+        android:id="@+id/textAodFpOffsetYValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/aod_fp_offset_y_label"
+        android:textColor="@color/glass_text_secondary"
+        android:textSize="12sp" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderAodFpOffsetY"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="1.0"
+        android:value="0.0"
+        android:valueFrom="-35.0"
+        android:valueTo="15.0" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnResetAodFpPlacement"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/aod_fp_reset_btn" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="10dp"
+        android:background="#1AFFFFFF" />
+
+    <!-- Optional Lock Screen Clock Extras -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/lock_extras_title"
+        android:textColor="@color/glass_text_primary"
+        android:textSize="14sp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchLockShowSeconds"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/lock_show_seconds_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchLockWidgetStrip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/lock_widget_strip_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchLockShowMediaCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/lock_media_card_toggle"
+        android:textColor="@color/glass_text_primary" />
+
+    <TextView
+        android:id="@+id/textLockDateScaleValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/lock_date_scale_label"
+        android:textColor="@color/glass_text_secondary"
+        android:textSize="12sp" />
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/sliderLockDateScale"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="5.0"
+        android:value="100.0"
+        android:valueFrom="80.0"
+        android:valueTo="140.0" />
+
+</LinearLayout>

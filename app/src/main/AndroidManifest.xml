@@ -66,6 +66,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GlassHome">
 
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="subject_segment" />
+
         <activity
             android:name=".ui.launcher.MainActivity"
             android:clearTaskOnLaunch="true"
@@ -111,6 +115,27 @@
             android:parentActivityName=".ui.launcher.MainActivity"
             android:theme="@style/Theme.GlassHome.Settings" />
 
+        <activity
+            android:name=".ui.aod.AodClockWidgetPickerActivity"
+            android:exported="false"
+            android:label="@string/aod_picker_title"
+            android:parentActivityName=".ui.settings.LauncherSettingsDetailActivity"
+            android:theme="@style/Theme.GlassHome.Launcher" />
+
+        <activity
+            android:name=".ui.aod.AodSettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_cat_aod_lock"
+            android:parentActivityName=".ui.settings.LauncherSettingsActivity"
+            android:theme="@style/Theme.GlassHome.Settings" />
+
+        <activity
+            android:name=".ui.recents.RecentsSettingsActivity"
+            android:exported="false"
+            android:label="@string/recents_settings_page_title"
+            android:parentActivityName=".ui.settings.LauncherSettingsActivity"
+            android:theme="@style/Theme.GlassHome.Settings" />
+
         <service
             android:name=".data.GlassNotificationListenerService"
             android:exported="false"
@@ -119,6 +144,19 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+        </service>
+
+        <service
+            android:name=".data.GlassRecentsAccessibilityService"
+            android:exported="false"
+            android:label="@string/recents_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/recents_accessibility_service" />
         </service>
 
     </application>

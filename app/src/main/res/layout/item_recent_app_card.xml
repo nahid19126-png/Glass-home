@@ -110,37 +110,71 @@
             android:clickable="false"
             android:focusable="false" />
 
-        <!-- Privacy Blur Mask Overlay (preserved for Blur App Previews & per-app privacy setting) -->
+        <!-- Color-Coded Blur Card Identity Overlay (shown for older >3–5, disallowed, FLAG_SECURE, or All Blur Cards) -->
         <FrameLayout
             android:id="@+id/recentCardBlurOverlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#E0080D1A"
+            android:background="#26080D1A"
             android:visibility="gone">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="20dp">
 
-                <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_blur_privacy"
-                    app:tint="#E0F2FE" />
+                <com.example.ui.glass.LiquidGlassIconView
+                    android:id="@+id/recentCardBlurCenterIcon"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp" />
 
                 <TextView
+                    android:id="@+id/recentCardBlurCenterTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:shadowColor="#99000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    tools:text="WhatsApp" />
+
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/recents_preview_hidden"
-                    android:textColor="#E0F2FE"
-                    android:textSize="12.5sp" />
+                    android:background="@drawable/bg_glass_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp">
+
+                    <ImageView
+                        android:layout_width="13dp"
+                        android:layout_height="13dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_blur_privacy"
+                        app:tint="#E0F2FE" />
+
+                    <TextView
+                        android:id="@+id/recentCardBlurCenterStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/recents_blur_card_privacy"
+                        android:textColor="#E0F2FE"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </LinearLayout>
         </FrameLayout>
 
