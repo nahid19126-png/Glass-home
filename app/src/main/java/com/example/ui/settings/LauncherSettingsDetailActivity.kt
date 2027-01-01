@@ -246,6 +246,10 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
         if (::aodRepo.isInitialized) {
             refreshAodSettingsUi(aodRepo.currentConfig)
         }
+        val latestLayout = prefs.layoutConfig.value
+        binding.switchWallpaperParallax.isChecked = latestLayout.wallpaperParallaxEnabled
+        binding.sliderParallaxIntensity.isEnabled = latestLayout.wallpaperParallaxEnabled
+        binding.switchClockSubjectDepth.isChecked = latestLayout.clockSubjectDepthEnabled
     }
 
     private fun applyLiquidGlassChrome() {
@@ -2049,7 +2053,12 @@ class LauncherSettingsDetailActivity : AppCompatActivity() {
             if (!isSyncingAodUi) aodRepo.update { it.copy(lockShowSeconds = isChecked) }
         }
         card.switchLockWidgetStrip.setOnCheckedChangeListener { _, isChecked ->
-            if (!isSyncingAodUi) aodRepo.update { it.copy(lockWidgetStripEnabled = isChecked) }
+            if (!isSyncingAodUi) {
+                aodRepo.update { it.copy(lockWidgetStripEnabled = isChecked) }
+                prefs.updateLockCollectionPreset(
+                    prefs.getActiveLockCollection().copy(showStatusWidgets = isChecked)
+                )
+            }
         }
         card.switchLockShowMediaCard.setOnCheckedChangeListener { _, isChecked ->
             if (!isSyncingAodUi) aodRepo.update { it.copy(lockShowMediaCard = isChecked) }

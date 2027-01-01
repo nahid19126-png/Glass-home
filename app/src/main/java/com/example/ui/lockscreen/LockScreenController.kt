@@ -45,9 +45,12 @@ import com.example.model.GlassThemeConfig
 import com.example.model.IconStylePreset
 import com.example.model.LockClockFontPreset
 import com.example.model.LockClockStyle
+import com.example.model.LockClockToneMath
+import com.example.model.LockClockTonePreset
 import com.example.model.LockDepthGeometryMath
 import com.example.model.LockFingerprintPlacementMath
 import com.example.model.LockScreenCollectionPreset
+import com.example.model.LockWidgetStripVariant
 import com.example.model.NotificationDisplayStyle
 import com.example.model.NotificationTimeFormatter
 import com.example.model.WallpaperPreset
@@ -140,6 +143,8 @@ class LockScreenController(
         foreLayer = binding.lockWallpaperFore
     )
     private var lockParallaxExternalPaused = false
+    private var wallpaperUpperLuma: Float = 0.42f
+    private var lastShortcutsSwappedApplied: Boolean = false
 
     private val carouselAdapter = LockCollectionCarouselAdapter { chosen ->
         prefs.setActiveLockCollectionId(chosen.id)
@@ -326,10 +331,35 @@ class LockScreenController(
         lockParallaxController.onHostPause()
     }
 
+    fun onHostDestroy() {
+        try {
+            cancelActiveBiometricPrompt()
+            lockParallaxController.onHostPause()
+            binding.lockScreenRoot.animate().cancel()
+            binding.lockForegroundUi.animate().cancel()
+            binding.lockBottomDockLayer.animate().cancel()
+            binding.lockFontColorSheet.animate().cancel()
+            binding.lockEditorScrim.animate().cancel()
+        } catch (_: Throwable) {
+        }
+    }
+
     fun setParallaxPaused(paused: Boolean) {
         lockParallaxExternalPaused = paused
         syncLockParallaxState()
     }
+
+    fun syncGravityParallaxFromSettings() {
+        syncLockParallaxState()
+        if (editorMode == EditorMode.CUSTOMIZE) {
+            isSyncingEditorSheet = true
+            binding.switchLockGravityParallax.isChecked = isGravityParallaxEnabled()
+            isSyncingEditorSheet = false
+        }
+    }
+
+    private fun isGravityParallaxEnabled(): Boolean =
+        currentAutoDepthState.parallaxEnabled && prefs.layoutConfig.value.wallpaperParallaxEnabled
 
     private fun syncLockParallaxState() {
         val allowParallax = currentAutoDepthState.parallaxEnabled &&
@@ -542,7 +572,12 @@ class LockScreenController(
                 binding.lockEditColorIndicator.visibility = View.GONE
                 binding.lockBottomShortcutsBar.visibility = View.VISIBLE
                 binding.lockBottomShortcutsBar.alpha = 1f
+                binding.btnLockQuickEditBar.visibility =
+                    if (currentFpConfig.editLockScreenEnabled) View.VISIBLE else View.GONE
             }
+        }
+        if (editorMode != EditorMode.NONE) {
+            binding.btnLockQuickEditBar.visibility = View.GONE
         }
     }
 
@@ -552,9 +587,20 @@ class LockScreenController(
             draftCollection?.let { edited ->
                 prefs.updateLockCollectionPreset(edited)
                 activeCollection = edited
+                try {
+                    aodRepo.update { it.copy(lockWidgetStripEnabled = edited.showStatusWidgets) }
+                } catch (_: Throwable) {
+                }
             }
             autoDepthRepo.applyLiveDraft()
         } else {
+            val prevWidgets = draftCollection?.showStatusWidgets
+            if (prevWidgets != null && prevWidgets != activeCollection.showStatusWidgets) {
+                try {
+                    aodRepo.update { it.copy(lockWidgetStripEnabled = activeCollection.showStatusWidgets) }
+                } catch (_: Throwable) {
+                }
+            }
             autoDepthRepo.discardLiveDraft()
         }
         draftCollection = null
@@ -609,8 +655,9 @@ class LockScreenController(
         binding.lockCollapsedTimeText.text = combinedText
         binding.lockCollapsedDateText.text = dateStr
         if (aodCfg != null) {
+            val activeOrDraft = draftCollection ?: activeCollection
             binding.lockStatusWidgetsRow.visibility =
-                if (aodCfg.lockWidgetStripEnabled) View.VISIBLE else View.GONE
+                if (activeOrDraft.showStatusWidgets && aodCfg.lockWidgetStripEnabled) View.VISIBLE else View.GONE
             binding.lockFingerprintContainer.scaleX = aodCfg.fingerprintScale
             binding.lockFingerprintContainer.scaleY = aodCfg.fingerprintScale
         }
@@ -656,6 +703,11 @@ class LockScreenController(
             cornerRadiusDp = notifCorner
         )
         binding.lockBatteryWidgetCard.background = LiquidGlassSurfaceHelper.createGlassCardDrawable(
+            context = context,
+            config = cardTheme,
+            cornerRadiusDp = 18f
+        )
+        binding.lockWeatherWidgetCard.background = LiquidGlassSurfaceHelper.createGlassCardDrawable(
             context = context,
             config = cardTheme,
             cornerRadiusDp = 18f
@@ -724,6 +776,19 @@ class LockScreenController(
                 iconScale = 0.72f,
                 themeConfig = GlassThemeConfig(globalIconStyle = IconStylePreset.FROSTED_SQUIRCLE)
             )
+        } else if (!GlassNotificationListenerService.isNotificationAccessEnabled(context)) {
+            binding.lockNotificationAppName.setText(R.string.lock_notification_app)
+            binding.lockNotificationTitle.setText(R.string.notif_access_needed_title)
+            binding.lockNotificationBody.setText(R.string.notif_access_needed_body)
+            binding.lockNotificationTime.text = ""
+            binding.lockNotificationIcon.bindIcon(
+                key = "lock_notif_access_needed",
+                drawable = Black3dGlyphDrawableFactory.createPhotosFlowerDrawable(),
+                style = IconStylePreset.FROSTED_SQUIRCLE,
+                tintOverride = null,
+                iconScale = 0.72f,
+                themeConfig = GlassThemeConfig(globalIconStyle = IconStylePreset.FROSTED_SQUIRCLE)
+            )
         } else {
             binding.lockNotificationAppName.setText(R.string.lock_notification_app)
             binding.lockNotificationTitle.setText(R.string.lock_notification_title)
@@ -757,6 +822,12 @@ class LockScreenController(
             exitEditorMode(saveChanges = false)
         }
 
+        if (editorMode == EditorMode.NONE) {
+            binding.btnLockQuickEditBar.visibility =
+                if (config.editLockScreenEnabled) View.VISIBLE else View.GONE
+        }
+        binding.lockWeatherTempText.text = "${config.weatherTempC}°C"
+        binding.lockWeatherCityText.text = "${config.weatherCity} · ${config.weatherCondition}"
         positionFingerprintInSafeZone()
     }
 
@@ -848,6 +919,7 @@ class LockScreenController(
                             return@withContext
                         }
                         if (cached?.original != null) {
+                            wallpaperUpperLuma = LockClockToneMath.sampleUpperBandLuminance(cached.original)
                             cachedCustomSubjectBitmap = null
                             binding.lockWallpaperFar.setImageBitmap(cached.original)
                             binding.lockWallpaperMid.setImageDrawable(null)
@@ -859,6 +931,7 @@ class LockScreenController(
                                 binding.lockWallpaperFore.setImageDrawable(null)
                                 binding.lockWallpaperFore.visibility = View.GONE
                             }
+                            applyCollectionVisuals(draftCollection ?: activeCollection)
                         } else {
                             bindWallpaper(lastWallpaperPreset, lastCustomWallpaperUri, lastActiveAiWallpaper)
                         }
@@ -1060,13 +1133,16 @@ class LockScreenController(
     ) {
         lastLoadedPresetWallpaper = preset
         val layered = WallpaperRenderer.generateLayeredPreset(preset)
+        val sampledLuma = LockClockToneMath.sampleUpperBandLuminance(layered.farLayer)
         val customSubject = DepthWallpaperComposer.loadSubjectBitmap(context, customSubjectSource)
         withContext(Dispatchers.Main) {
+            wallpaperUpperLuma = sampledLuma
             cachedCustomSubjectBitmap = customSubject
             binding.lockWallpaperFar.setImageBitmap(layered.farLayer)
             binding.lockWallpaperMid.setImageBitmap(layered.midLayer)
             binding.lockWallpaperFore.setImageBitmap(customSubject ?: layered.foreLayer)
             applySubjectLayerTransform()
+            applyCollectionVisuals(draftCollection ?: activeCollection)
         }
     }
 
@@ -1087,23 +1163,38 @@ class LockScreenController(
 
     private fun applyCollectionVisuals(rawPreset: LockScreenCollectionPreset) {
         val preset = rawPreset.clampedSplitClock()
+        val effectiveColor = LockClockToneMath.resolveTintColor(
+            tonePreset = preset.clockTonePreset,
+            selectedColor = preset.clockColor,
+            wallpaperUpperLuma = wallpaperUpperLuma
+        )
+        val effectiveOpacity = LockClockToneMath.resolveEffectiveOpacity(
+            tonePreset = preset.clockTonePreset,
+            baseOpacity = preset.clockOpacity
+        )
         binding.lockDepthClockView.setClockAppearance(
             font = preset.clockFont,
             style = preset.clockStyle,
-            color = preset.clockColor,
-            opacity = preset.clockOpacity
+            color = effectiveColor,
+            opacity = effectiveOpacity,
+            heightStretch = preset.clockHeightStretch,
+            outlineEnabled = preset.clockOutlineEnabled
         )
         binding.lockHourClockView.setClockAppearance(
             font = preset.clockFont,
             style = preset.clockStyle,
-            color = preset.clockColor,
-            opacity = preset.clockOpacity
+            color = effectiveColor,
+            opacity = effectiveOpacity,
+            heightStretch = preset.clockHeightStretch,
+            outlineEnabled = preset.clockOutlineEnabled
         )
         binding.lockMinuteClockView.setClockAppearance(
             font = preset.clockFont,
             style = preset.clockStyle,
-            color = preset.clockColor,
-            opacity = preset.clockOpacity
+            color = effectiveColor,
+            opacity = effectiveOpacity,
+            heightStretch = preset.clockHeightStretch,
+            outlineEnabled = preset.clockOutlineEnabled
         )
 
         val isFourLayer = depthConfig.mode == DepthLayerMode.FOUR_LAYER
@@ -1135,9 +1226,42 @@ class LockScreenController(
         binding.lockClockEditFrame.scaleX = 1f
         binding.lockClockEditFrame.scaleY = 1f
 
+        // Swap Left/Right bottom lock shortcuts safely without recreating views
+        if (preset.shortcutsSwapped != lastShortcutsSwappedApplied) {
+            applyShortcutOrder(preset.shortcutsSwapped)
+        }
+        val shortcutScale = preset.shortcutScale.coerceIn(
+            LockScreenCollectionPreset.MIN_SHORTCUT_SCALE,
+            LockScreenCollectionPreset.MAX_SHORTCUT_SCALE
+        )
+        binding.lockFlashlightSlot.scaleX = shortcutScale
+        binding.lockFlashlightSlot.scaleY = shortcutScale
+        binding.lockCameraSlot.scaleX = shortcutScale
+        binding.lockCameraSlot.scaleY = shortcutScale
         binding.lockFlashlightSlot.visibility = if (preset.showFlashlight) View.VISIBLE else View.INVISIBLE
         binding.lockCameraSlot.visibility = if (preset.showCamera) View.VISIBLE else View.INVISIBLE
+
+        // Lock Widget Strip visibility & variant card swap
         binding.lockStatusWidgetsRow.visibility = if (preset.showStatusWidgets) View.VISIBLE else View.GONE
+        binding.lockWeatherTempText.text = "${currentFpConfig.weatherTempC}°C"
+        binding.lockWeatherCityText.text = "${currentFpConfig.weatherCity} · ${currentFpConfig.weatherCondition}"
+        when (preset.widgetStripVariant) {
+            LockWidgetStripVariant.BATTERY_AND_GREETING -> {
+                binding.lockBatteryWidgetCard.visibility = View.VISIBLE
+                binding.lockWeatherWidgetCard.visibility = View.GONE
+                binding.lockGreetingSignature.visibility = View.VISIBLE
+            }
+            LockWidgetStripVariant.WEATHER_AND_BATTERY -> {
+                binding.lockBatteryWidgetCard.visibility = View.VISIBLE
+                binding.lockWeatherWidgetCard.visibility = View.VISIBLE
+                binding.lockGreetingSignature.visibility = View.GONE
+            }
+            LockWidgetStripVariant.MINIMAL_GREETING -> {
+                binding.lockBatteryWidgetCard.visibility = View.GONE
+                binding.lockWeatherWidgetCard.visibility = View.GONE
+                binding.lockGreetingSignature.visibility = View.VISIBLE
+            }
+        }
         binding.lockGreetingSignature.text = preset.greetingLabel
 
         val anyHidden = !preset.showFlashlight || !preset.showCamera || !preset.showStatusWidgets
@@ -1424,8 +1548,14 @@ class LockScreenController(
             } else {
                 (placed.centerX - scannerW * 0.5f - padLeft).coerceAtLeast(0f)
             }
+            val quickEditClearancePx = if (currentFpConfig.editLockScreenEnabled && editorMode == EditorMode.NONE) {
+                26f * density
+            } else {
+                0f
+            }
             val targetY = if (inBottomDockCenter) {
-                (bottomBarTop + (dockBarH - scannerH) * 0.5f - 6f * density).coerceAtLeast(clockBottomForFp + 12f * density)
+                (bottomBarTop + (dockBarH - scannerH) * 0.5f - 6f * density - quickEditClearancePx)
+                    .coerceAtLeast(clockBottomForFp + 12f * density)
             } else {
                 (placed.centerY - scannerH * 0.5f).coerceAtLeast(clockBottomForFp + 12f * density)
             }
@@ -1504,10 +1634,25 @@ class LockScreenController(
         )
         LiquidGlassTouchHelper.attachPressEffect(binding.lockNotificationCard, cornerRadiusDp = 22f, pressedScale = 0.97f)
         binding.lockNotificationCard.setOnClickListener {
-            if (currentBarConfig.openControlCenterOnLockScreen) {
-                onOpenNotificationCenterRequested()
-            } else {
-                Toast.makeText(context, R.string.lock_notification_body, Toast.LENGTH_SHORT).show()
+            val latest = GlassNotificationListenerService.notifications.value.firstOrNull()
+            when {
+                latest != null -> {
+                    val opened = GlassNotificationListenerService.openNotificationItem(context, latest)
+                    if (!opened && currentBarConfig.openControlCenterOnLockScreen) {
+                        onOpenNotificationCenterRequested()
+                    } else if (!opened) {
+                        Toast.makeText(context, R.string.notif_open_fallback_toast, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                !GlassNotificationListenerService.isNotificationAccessEnabled(context) -> {
+                    GlassNotificationListenerService.openNotificationAccessSettings(context)
+                }
+                currentBarConfig.openControlCenterOnLockScreen -> {
+                    onOpenNotificationCenterRequested()
+                }
+                else -> {
+                    Toast.makeText(context, R.string.lock_notification_body, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -1647,6 +1792,11 @@ class LockScreenController(
         }
         binding.btnLockOpenSheet.setOnClickListener {
             setFontColorSheetExpanded(expanded = true, animated = true)
+        }
+        binding.btnLockQuickEditBar.setOnClickListener {
+            if (!locked || editorMode != EditorMode.NONE) return@setOnClickListener
+            binding.btnLockQuickEditBar.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            enterCustomizeEditor()
         }
         binding.lockEditorScrim.setOnClickListener {
             setFontColorSheetExpanded(expanded = false, animated = true)
@@ -1825,6 +1975,82 @@ class LockScreenController(
         }
         binding.tabLockClockSolid.setOnClickListener {
             updateDraft { it.copy(clockStyle = LockClockStyle.SOLID) }
+        }
+
+        // Tone Preset Strip (Light | Mid | Dark | Auto)
+        val toneTabs = listOf(
+            LockClockTonePreset.LIGHT to binding.tabLockToneLight,
+            LockClockTonePreset.MID to binding.tabLockToneMid,
+            LockClockTonePreset.DARK to binding.tabLockToneDark,
+            LockClockTonePreset.AUTO to binding.tabLockToneAuto
+        )
+        toneTabs.forEach { (tone, view) ->
+            view.setOnClickListener {
+                updateDraft { it.copy(clockTonePreset = tone) }
+            }
+        }
+
+        // Vertical Clock Height Stretch slider (crisp vector transform, zero blur/pixelation)
+        binding.sliderLockClockHeightStretch.setOnValueChangedListener { value, fromUser ->
+            if (fromUser && !isSyncingEditorSheet) {
+                val clamped = value.coerceIn(
+                    LockScreenCollectionPreset.MIN_CLOCK_HEIGHT_STRETCH,
+                    LockScreenCollectionPreset.MAX_CLOCK_HEIGHT_STRETCH
+                )
+                updateDraft { it.copy(clockHeightStretch = clamped) }
+            }
+        }
+
+        // Outline & 3D Gravity / Parallax Toggles (two-way synced with Launcher Settings)
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(binding.switchLockClockOutline)
+        binding.switchLockClockOutline.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingEditorSheet) {
+                updateDraft { it.copy(clockOutlineEnabled = isChecked) }
+            }
+        }
+
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(binding.switchLockGravityParallax)
+        binding.switchLockGravityParallax.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingEditorSheet) {
+                prefs.updateLayoutConfig { it.copy(wallpaperParallaxEnabled = isChecked) }
+                autoDepthRepo.updateLiveDraft { it.copy(parallaxEnabled = isChecked) }
+                syncLockParallaxState()
+            }
+        }
+
+        // Bottom Shortcuts hide/show, swap L/R, and resize
+        binding.btnLockToggleLeftShortcut.setOnClickListener {
+            updateDraft { it.copy(showFlashlight = !it.showFlashlight) }
+        }
+        binding.btnLockToggleRightShortcut.setOnClickListener {
+            updateDraft { it.copy(showCamera = !it.showCamera) }
+        }
+        binding.btnLockSwapShortcuts.setOnClickListener {
+            updateDraft { it.copy(shortcutsSwapped = !it.shortcutsSwapped) }
+        }
+        binding.sliderLockShortcutSize.setOnValueChangedListener { value, fromUser ->
+            if (fromUser && !isSyncingEditorSheet) {
+                val clamped = value.coerceIn(
+                    LockScreenCollectionPreset.MIN_SHORTCUT_SCALE,
+                    LockScreenCollectionPreset.MAX_SHORTCUT_SCALE
+                )
+                updateDraft { it.copy(shortcutScale = clamped) }
+            }
+        }
+
+        // Widget Strip visibility (two-way synced with AodRepository) & Quick Card Swap
+        LiquidGlassSurfaceHelper.createGlassSwitchTrackAndThumb(binding.switchLockWidgetStrip)
+        binding.switchLockWidgetStrip.setOnCheckedChangeListener { _, isChecked ->
+            if (!isSyncingEditorSheet) {
+                updateDraft { it.copy(showStatusWidgets = isChecked) }
+                try {
+                    aodRepo.update { it.copy(lockWidgetStripEnabled = isChecked) }
+                } catch (_: Throwable) {
+                }
+            }
+        }
+        binding.btnLockSwapWidgetStrip.setOnClickListener {
+            updateDraft { it.copy(widgetStripVariant = it.widgetStripVariant.next()) }
         }
 
         binding.btnLockCycleWallpaper.setOnClickListener {
@@ -2194,7 +2420,79 @@ class LockScreenController(
             }
         } else null
 
+        val toneTabs = listOf(
+            LockClockTonePreset.LIGHT to binding.tabLockToneLight,
+            LockClockTonePreset.MID to binding.tabLockToneMid,
+            LockClockTonePreset.DARK to binding.tabLockToneDark,
+            LockClockTonePreset.AUTO to binding.tabLockToneAuto
+        )
+        toneTabs.forEach { (tone, view) ->
+            val selected = tone == preset.clockTonePreset
+            view.background = if (selected) {
+                GradientDrawable().apply {
+                    cornerRadius = 999f
+                    setColor(0x48FFFFFF)
+                }
+            } else null
+            view.alpha = if (selected) 1f else 0.72f
+        }
+
+        val clampedHeight = preset.clockHeightStretch.coerceIn(
+            LockScreenCollectionPreset.MIN_CLOCK_HEIGHT_STRETCH,
+            LockScreenCollectionPreset.MAX_CLOCK_HEIGHT_STRETCH
+        )
+        binding.sliderLockClockHeightStretch.value = clampedHeight
+        binding.labelLockClockHeightStretch.text =
+            "${context.getString(R.string.lock_height_stretch_label)}: ${(clampedHeight * 100f).roundToInt()}%"
+        binding.labelLockClockScale.text =
+            "${context.getString(R.string.lock_clock_size_label)}: ${(preset.clockScale * 100f).roundToInt()}%"
+
+        binding.switchLockClockOutline.isChecked = preset.clockOutlineEnabled
+        binding.switchLockGravityParallax.isChecked = isGravityParallaxEnabled()
+
+        val shortcutScale = preset.shortcutScale.coerceIn(
+            LockScreenCollectionPreset.MIN_SHORTCUT_SCALE,
+            LockScreenCollectionPreset.MAX_SHORTCUT_SCALE
+        )
+        binding.sliderLockShortcutSize.value = shortcutScale
+        binding.labelLockShortcutSize.text =
+            "${context.getString(R.string.lock_shortcut_size_label)}: ${(shortcutScale * 100f).roundToInt()}%"
+        binding.btnLockToggleLeftShortcut.alpha = if (preset.showFlashlight) 1f else 0.45f
+        binding.btnLockToggleRightShortcut.alpha = if (preset.showCamera) 1f else 0.45f
+
+        binding.switchLockWidgetStrip.isChecked = preset.showStatusWidgets
+        binding.btnLockSwapWidgetStrip.isEnabled = preset.showStatusWidgets
+        binding.tvLockWidgetVariantLabel.setText(preset.widgetStripVariant.labelRes)
+
         isSyncingEditorSheet = false
+    }
+
+    private fun applyShortcutOrder(swapped: Boolean) {
+        try {
+            val bar = binding.lockBottomShortcutsBar
+            val flash = binding.lockFlashlightSlot
+            val cam = binding.lockCameraSlot
+            val firstIdx = bar.indexOfChild(flash)
+            val secondIdx = bar.indexOfChild(cam)
+            if (firstIdx < 0 || secondIdx < 0) return
+            val desiredFirst = if (swapped) cam else flash
+            val currentFirst = if (firstIdx < secondIdx) flash else cam
+            if (currentFirst !== desiredFirst) {
+                val centerView = bar.getChildAt(1)
+                bar.removeAllViews()
+                if (swapped) {
+                    bar.addView(cam)
+                    if (centerView != null) bar.addView(centerView)
+                    bar.addView(flash)
+                } else {
+                    bar.addView(flash)
+                    if (centerView != null) bar.addView(centerView)
+                    bar.addView(cam)
+                }
+            }
+            lastShortcutsSwappedApplied = swapped
+        } catch (_: Throwable) {
+        }
     }
 
     private fun updateCustomizeBadgesVisibility(show: Boolean) {

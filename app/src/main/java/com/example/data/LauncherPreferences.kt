@@ -41,7 +41,9 @@ import com.example.model.AppWidgetTileConfig
 import com.example.model.FingerprintPlacementPreset
 import com.example.model.LockClockFontPreset
 import com.example.model.LockClockStyle
+import com.example.model.LockClockTonePreset
 import com.example.model.LockScreenCollectionPreset
+import com.example.model.LockWidgetStripVariant
 import com.example.model.WallpaperPreset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -1219,6 +1221,9 @@ class LauncherPreferences private constructor(context: Context) {
                             clockColor = obj.optInt("color", LockScreenCollectionPreset.AUTO_GLASS_COLOR),
                             clockOpacity = obj.optDouble("opacity", 0.90).toFloat().coerceIn(0.30f, 1f),
                             clockScale = obj.optDouble("scale", 1.0).toFloat().coerceIn(0.45f, 1.45f),
+                            clockHeightStretch = obj.optDouble("heightStretch", 1.0).toFloat(),
+                            clockTonePreset = LockClockTonePreset.fromKey(obj.optString("tonePreset", LockClockTonePreset.AUTO.key)),
+                            clockOutlineEnabled = obj.optBoolean("outlineEnabled", true),
                             clockOffsetYFraction = obj.optDouble("offsetY", 0.0).toFloat().coerceIn(-0.08f, 0.14f),
                             hourScale = obj.optDouble("hourScale", 1.0).toFloat(),
                             minuteScale = obj.optDouble("minuteScale", 1.0).toFloat(),
@@ -1228,7 +1233,10 @@ class LauncherPreferences private constructor(context: Context) {
                             minuteOffsetYFraction = obj.optDouble("minOffY", 0.0).toFloat(),
                             showFlashlight = obj.optBoolean("flashlight", true),
                             showCamera = obj.optBoolean("camera", true),
+                            shortcutsSwapped = obj.optBoolean("shortcutsSwapped", false),
+                            shortcutScale = obj.optDouble("shortcutScale", 1.0).toFloat(),
                             showStatusWidgets = obj.optBoolean("widgets", true),
+                            widgetStripVariant = LockWidgetStripVariant.fromKey(obj.optString("widgetVariant", LockWidgetStripVariant.BATTERY_AND_GREETING.key)),
                             greetingLabel = obj.optString("greeting").ifBlank { "hello" }
                         ).clampedSplitClock()
                     )
@@ -1288,6 +1296,9 @@ class LauncherPreferences private constructor(context: Context) {
                     put("color", p.clockColor)
                     put("opacity", p.clockOpacity.toDouble())
                     put("scale", p.clockScale.toDouble())
+                    put("heightStretch", p.clockHeightStretch.toDouble())
+                    put("tonePreset", p.clockTonePreset.key)
+                    put("outlineEnabled", p.clockOutlineEnabled)
                     put("offsetY", p.clockOffsetYFraction.toDouble())
                     put("hourScale", p.hourScale.toDouble())
                     put("minuteScale", p.minuteScale.toDouble())
@@ -1297,7 +1308,10 @@ class LauncherPreferences private constructor(context: Context) {
                     put("minOffY", p.minuteOffsetYFraction.toDouble())
                     put("flashlight", p.showFlashlight)
                     put("camera", p.showCamera)
+                    put("shortcutsSwapped", p.shortcutsSwapped)
+                    put("shortcutScale", p.shortcutScale.toDouble())
                     put("widgets", p.showStatusWidgets)
+                    put("widgetVariant", p.widgetStripVariant.key)
                     put("greeting", p.greetingLabel)
                 }
             )

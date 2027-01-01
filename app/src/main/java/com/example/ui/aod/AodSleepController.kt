@@ -617,12 +617,34 @@ class AodSleepController(
         }
     }
 
+    fun onLiveNotificationsUpdated(items: List<GlassNotificationItem>) {
+        try {
+            val cfg = aodRepo.config.value
+            if (!cfg.aodShowNotificationIcons) {
+                clearNotificationIcons()
+                return
+            }
+            if (isOverlayVisible()) {
+                renderNotificationIcons(items)
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun clearNotificationIcons() {
+        val row = binding.aodNotifIconsRow
+        for (i in 0 until row.childCount) {
+            (row.getChildAt(i) as? ImageView)?.setImageDrawable(null)
+        }
+        row.removeAllViews()
+        row.visibility = View.GONE
+    }
+
     private fun renderNotificationIcons(items: List<GlassNotificationItem>) {
         val row = binding.aodNotifIconsRow
-        row.removeAllViews()
+        clearNotificationIcons()
         val distinct = items.distinctBy { it.packageName }.take(MAX_NOTIF_ICONS)
         if (distinct.isEmpty()) {
-            row.visibility = View.GONE
             return
         }
         val density = context.resources.displayMetrics.density

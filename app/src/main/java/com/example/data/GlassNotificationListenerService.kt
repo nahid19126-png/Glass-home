@@ -5,10 +5,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.LruCache
 import com.example.model.GlassNotificationItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,19 +20,26 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Mirrors active OS notifications when the user grants Notification Access in Android Settings.
- * Fails gracefully when permission is not granted without throwing SecurityException.
+ * Includes throttled exponential-backoff rebind, bounded LRU icon caching for 4GB RAM devices,
+ * and fail-safe guards around all binder/PackageManager/PendingIntent operations.
  */
 class GlassNotificationListenerService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
         _isConnected.value = true
+        rebindAttemptCount = 0
+        cancelPendingRebind()
         refreshActiveNotifications()
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         _isConnected.value = false
+        try {
+            requestRebindIfNeeded(applicationContext)
+        } catch (_: Throwable) {
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -39,10 +50,19 @@ class GlassNotificationListenerService : NotificationListenerService() {
         refreshActiveNotifications()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) {
+            clearIconCache()
+        } else {
+            trimIconCache()
+        }
+    }
+
     fun refreshActiveNotifications() {
         val rawList = try {
             activeNotifications?.toList().orEmpty()
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             emptyList()
         }
         val mapped = mapStatusBarNotifications(this, rawList)
@@ -58,11 +78,19 @@ class GlassNotificationListenerService : NotificationListenerService() {
         if (activeInstance === this) {
             activeInstance = null
         }
+        cancelPendingRebind()
+        clearIconCache()
         _isConnected.value = false
         super.onDestroy()
     }
 
     companion object {
+        const val MAX_LIVE_NOTIFICATIONS = 24
+        const val MAX_ICON_CACHE_SIZE = 20
+        const val TRIM_ICON_CACHE_SIZE = 8
+        const val BASE_REBIND_COOLDOWN_MS = 10_000L
+        const val MAX_REBIND_COOLDOWN_MS = 60_000L
+
         @Volatile
         private var activeInstance: GlassNotificationListenerService? = null
 
@@ -71,6 +99,23 @@ class GlassNotificationListenerService : NotificationListenerService() {
 
         private val _notifications = MutableStateFlow<List<GlassNotificationItem>>(emptyList())
         val notifications: StateFlow<List<GlassNotificationItem>> = _notifications.asStateFlow()
+
+        private val iconCache = object : LruCache<String, Drawable>(MAX_ICON_CACHE_SIZE) {}
+
+        private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+        private var pendingRebindRunnable: Runnable? = null
+        private var lastRebindAttemptMs = 0L
+        private var rebindAttemptCount = 0
+
+        /**
+         * Pure exponential backoff calculation capped at [MAX_REBIND_COOLDOWN_MS].
+         * 0 -> 10s, 1 -> 20s, 2 -> 40s, 3+ -> 60s.
+         */
+        fun computeRebindDelayMs(attempt: Int): Long {
+            val safeAttempt = attempt.coerceIn(0, 6)
+            val delay = BASE_REBIND_COOLDOWN_MS * (1L shl safeAttempt)
+            return delay.coerceIn(BASE_REBIND_COOLDOWN_MS, MAX_REBIND_COOLDOWN_MS)
+        }
 
         fun isNotificationAccessEnabled(context: Context): Boolean {
             if (_isConnected.value) return true
@@ -84,7 +129,7 @@ class GlassNotificationListenerService : NotificationListenerService() {
                     val parsed = ComponentName.unflattenFromString(entry.trim())
                     parsed == cn
                 }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 false
             }
         }
@@ -95,34 +140,128 @@ class GlassNotificationListenerService : NotificationListenerService() {
             }
             try {
                 context.startActivity(intent)
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 val fallback = Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 try {
                     context.startActivity(fallback)
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                 }
             }
         }
 
-        private var lastRebindAttemptMs = 0L
-
-        fun requestRebindIfNeeded(context: Context) {
-            if (!isNotificationAccessEnabled(context)) return
-            val now = System.currentTimeMillis()
-            if (_isConnected.value) {
-                activeInstance?.refreshActiveNotifications()
-                return
-            }
-            if (now - lastRebindAttemptMs > 1500L) {
-                lastRebindAttemptMs = now
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    try {
-                        requestRebind(ComponentName(context, GlassNotificationListenerService::class.java))
-                    } catch (_: Exception) {
-                    }
+        /**
+         * Attempts to open a notification using its PendingIntent first, falling back to the
+         * app's launcher Intent when unavailable or canceled.
+         */
+        fun openNotificationItem(context: Context, item: GlassNotificationItem): Boolean {
+            val pending = item.contentIntent
+            if (pending != null) {
+                try {
+                    pending.send()
+                    return true
+                } catch (_: Throwable) {
                 }
             }
-            activeInstance?.refreshActiveNotifications()
+            return try {
+                val launch = context.packageManager.getLaunchIntentForPackage(item.packageName)
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    context.startActivity(launch)
+                    true
+                } else {
+                    false
+                }
+            } catch (_: Throwable) {
+                false
+            }
+        }
+
+        fun requestRebindIfNeeded(context: Context, nowMs: Long = System.currentTimeMillis()): Boolean {
+            if (!isNotificationAccessEnabled(context)) {
+                cancelPendingRebind()
+                return false
+            }
+            if (_isConnected.value) {
+                rebindAttemptCount = 0
+                cancelPendingRebind()
+                activeInstance?.refreshActiveNotifications()
+                return false
+            }
+            val appCtx = context.applicationContext ?: context
+            val cooldownMs = computeRebindDelayMs(rebindAttemptCount)
+            val elapsedMs = nowMs - lastRebindAttemptMs
+            if (lastRebindAttemptMs == 0L || elapsedMs >= cooldownMs) {
+                cancelPendingRebind()
+                lastRebindAttemptMs = nowMs
+                rebindAttemptCount = (rebindAttemptCount + 1).coerceAtMost(6)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    try {
+                        requestRebind(ComponentName(appCtx, GlassNotificationListenerService::class.java))
+                    } catch (_: Throwable) {
+                    }
+                }
+                activeInstance?.refreshActiveNotifications()
+                return true
+            }
+            // Schedule a single deduplicated delayed attempt for the remaining backoff window.
+            if (pendingRebindRunnable == null) {
+                val remainingMs = (cooldownMs - elapsedMs).coerceAtLeast(1_000L)
+                val runnable = Runnable {
+                    pendingRebindRunnable = null
+                    requestRebindIfNeeded(appCtx)
+                }
+                pendingRebindRunnable = runnable
+                try {
+                    mainHandler.postDelayed(runnable, remainingMs)
+                } catch (_: Throwable) {
+                    pendingRebindRunnable = null
+                }
+            }
+            return false
+        }
+
+        fun cancelPendingRebind() {
+            val runnable = pendingRebindRunnable ?: return
+            pendingRebindRunnable = null
+            try {
+                mainHandler.removeCallbacks(runnable)
+            } catch (_: Throwable) {
+            }
+        }
+
+        fun trimIconCache(maxSize: Int = TRIM_ICON_CACHE_SIZE) {
+            try {
+                iconCache.trimToSize(maxSize.coerceAtLeast(0))
+            } catch (_: Throwable) {
+            }
+        }
+
+        fun clearIconCache() {
+            try {
+                iconCache.evictAll()
+            } catch (_: Throwable) {
+            }
+        }
+
+        internal fun iconCacheSize(): Int = try {
+            iconCache.size()
+        } catch (_: Throwable) {
+            0
+        }
+
+        internal fun hasPendingRebind(): Boolean = pendingRebindRunnable != null
+
+        internal fun currentRebindAttemptCount(): Int = rebindAttemptCount
+
+        internal fun resetRebindStateForTesting() {
+            cancelPendingRebind()
+            lastRebindAttemptMs = 0L
+            rebindAttemptCount = 0
+            _isConnected.value = false
+        }
+
+        internal fun setNotificationsForTesting(items: List<GlassNotificationItem>) {
+            _notifications.value = items.take(MAX_LIVE_NOTIFICATIONS)
         }
 
         fun dismissLiveNotification(key: String, packageName: String? = null) {
@@ -131,7 +270,10 @@ class GlassNotificationListenerService : NotificationListenerService() {
                 try {
                     val activeKeys = if (!packageName.isNullOrBlank()) {
                         svc.activeNotifications
-                            ?.filter { it.packageName == packageName && (it.notification.flags and Notification.FLAG_NO_CLEAR) == 0 }
+                            ?.filter {
+                                it.packageName == packageName &&
+                                    (it.notification.flags and Notification.FLAG_NO_CLEAR) == 0
+                            }
                             ?.map { it.key }
                             .orEmpty()
                     } else {
@@ -140,18 +282,21 @@ class GlassNotificationListenerService : NotificationListenerService() {
                     if (activeKeys.isNotEmpty()) {
                         activeKeys.forEach { k -> svc.cancelNotification(k) }
                     } else {
-                        svc.cancelNotification(key)
+                        val target = svc.activeNotifications?.firstOrNull { it.key == key }
+                        if (target == null || (target.notification.flags and Notification.FLAG_NO_CLEAR) == 0) {
+                            svc.cancelNotification(key)
+                        }
                     }
                     _notifications.value = _notifications.value.filterNot {
-                        it.key == key || (!packageName.isNullOrBlank() && it.packageName == packageName && it.isDismissible)
+                        it.isDismissible && (it.key == key || (!packageName.isNullOrBlank() && it.packageName == packageName))
                     }
                     svc.refreshActiveNotifications()
                     return
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                 }
             }
             _notifications.value = _notifications.value.filterNot {
-                it.key == key || (!packageName.isNullOrBlank() && it.packageName == packageName && it.isDismissible)
+                it.isDismissible && (it.key == key || (!packageName.isNullOrBlank() && it.packageName == packageName))
             }
         }
 
@@ -163,10 +308,29 @@ class GlassNotificationListenerService : NotificationListenerService() {
                     _notifications.value = _notifications.value.filterNot { it.isDismissible }
                     svc.refreshActiveNotifications()
                     return
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                 }
             }
             _notifications.value = _notifications.value.filterNot { it.isDismissible }
+        }
+
+        internal fun getCachedAppIcon(pm: PackageManager, pkg: String): Drawable? {
+            try {
+                iconCache.get(pkg)?.let { return it }
+            } catch (_: Throwable) {
+            }
+            val loaded = try {
+                pm.getApplicationIcon(pkg)
+            } catch (_: Throwable) {
+                null
+            }
+            if (loaded != null) {
+                try {
+                    iconCache.put(pkg, loaded)
+                } catch (_: Throwable) {
+                }
+            }
+            return loaded
         }
 
         internal fun mapStatusBarNotifications(
@@ -199,14 +363,10 @@ class GlassNotificationListenerService : NotificationListenerService() {
                         pm.getApplicationInfo(pkg, 0)
                     }
                     pm.getApplicationLabel(info)?.toString()?.takeIf { it.isNotBlank() } ?: pkg
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                     pkg
                 }
-                val appIcon = try {
-                    pm.getApplicationIcon(pkg)
-                } catch (_: Exception) {
-                    null
-                }
+                val appIcon = getCachedAppIcon(pm, pkg)
                 val titleExtra = extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
                 val bigText = extras?.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
                 val textExtra = extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
@@ -216,7 +376,7 @@ class GlassNotificationListenerService : NotificationListenerService() {
                 val textLines = try {
                     val lines = extras?.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
                     lines?.mapNotNull { it?.toString()?.trim() }?.filter { it.isNotBlank() }?.lastOrNull()
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                     null
                 }
 
@@ -244,7 +404,9 @@ class GlassNotificationListenerService : NotificationListenerService() {
                     iconDrawable = appIcon,
                     accentColor = 0xFF38BDF8.toInt()
                 )
-            }.sortedByDescending { it.timestampMs }
+            }
+                .sortedByDescending { it.timestampMs }
+                .take(MAX_LIVE_NOTIFICATIONS)
         }
     }
 }

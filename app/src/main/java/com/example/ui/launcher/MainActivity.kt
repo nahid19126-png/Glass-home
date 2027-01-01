@@ -134,6 +134,21 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SHOW_LOCK_SCREEN = "extra_show_lock_screen"
         const val EXTRA_SHOW_RECENTS = "extra_show_recents"
+        internal const val CP_BLUR_SCRIM_LOCK = 0x55060B18
+        internal const val CP_BLUR_SCRIM_HOME = 0x220A1324
+        internal const val CP_FALLBACK_SCRIM_COLOR = 0xB8060B18.toInt()
+        internal const val CP_PULL_MAX_ALPHA_BLUR = 120
+        internal const val CP_PULL_MAX_ALPHA_FALLBACK = 188
+
+        internal fun resolveControlPanelScrimColor(
+            isLockOrOverlay: Boolean,
+            renderEffectActive: Boolean
+        ): Int = when {
+            !renderEffectActive -> CP_FALLBACK_SCRIM_COLOR
+            isLockOrOverlay -> CP_BLUR_SCRIM_LOCK
+            else -> CP_BLUR_SCRIM_HOME
+        }
+
         @Volatile
         private var cachedTestFloralWallpaper: android.graphics.Bitmap? = null
     }
@@ -466,6 +481,16 @@ class MainActivity : AppCompatActivity() {
             coexistNavController.applyConfig(prefs.recentsConfig.value)
         }
         com.example.data.GlassNotificationListenerService.requestRebindIfNeeded(this)
+        val currentNotifs = com.example.data.GlassNotificationListenerService.notifications.value
+        if (::lockScreenController.isInitialized) {
+            lockScreenController.refreshLatestNotificationSummary()
+        }
+        if (::aodSleepController.isInitialized) {
+            aodSleepController.onLiveNotificationsUpdated(currentNotifs)
+        }
+        if (::appVaultController.isInitialized) {
+            appVaultController.updateLiveNotifications(currentNotifs)
+        }
         if (::controlPanelController.isInitialized) {
             controlPanelController.refreshLiveStates()
         }
@@ -482,6 +507,8 @@ class MainActivity : AppCompatActivity() {
         if (::wallpaperParallaxController.isInitialized) {
             wallpaperParallaxController.onHostPause()
         }
+        com.example.data.GlassNotificationListenerService.cancelPendingRebind()
+        com.example.data.GlassNotificationListenerService.trimIconCache()
     }
 
     override fun onStop() {
@@ -514,6 +541,9 @@ class MainActivity : AppCompatActivity() {
         if (::aodSleepController.isInitialized) {
             aodSleepController.release()
         }
+        if (::lockScreenController.isInitialized) {
+            lockScreenController.onHostDestroy()
+        }
         if (::floatingLockController.isInitialized) {
             floatingLockController.release()
         }
@@ -532,6 +562,9 @@ class MainActivity : AppCompatActivity() {
         if (::dynamicIslandController.isInitialized) {
             dynamicIslandController.release()
         }
+        com.example.data.GlassNotificationListenerService.cancelPendingRebind()
+        com.example.data.GlassNotificationListenerService.clearIconCache()
+        clearAllBackdropRenderEffects()
         pullVelocityTracker?.recycle()
         pullVelocityTracker = null
         controlPanelController.release()
@@ -1379,8 +1412,23 @@ class MainActivity : AppCompatActivity() {
             raiseIfVisible(binding.dynamicIslandInclude.dynamicIslandRoot)
         }
         if (lockOpen && cpOpen) {
+            binding.backdropScrim.elevation = 43f * density
+            raiseIfVisible(binding.backdropScrim)
             binding.controlPanelInclude.controlPanelRoot.elevation = 45f * density
             raiseIfVisible(binding.controlPanelInclude.controlPanelRoot)
+        } else if (cpOpen && (
+                isRecentsOpen() ||
+                    isAppVaultOpen() ||
+                    isDrawerOpen ||
+                    (::floatingPopupController.isInitialized && floatingPopupController.isFloatingOpen())
+                )
+        ) {
+            binding.backdropScrim.elevation = 35f * density
+            raiseIfVisible(binding.backdropScrim)
+            binding.controlPanelInclude.controlPanelRoot.elevation = 36f * density
+            raiseIfVisible(binding.controlPanelInclude.controlPanelRoot)
+        } else {
+            binding.backdropScrim.elevation = 16f * density
         }
     }
 
@@ -2941,6 +2989,12 @@ class MainActivity : AppCompatActivity() {
                         if (::lockScreenController.isInitialized) {
                             lockScreenController.refreshLatestNotificationSummary()
                         }
+                        if (::aodSleepController.isInitialized) {
+                            aodSleepController.onLiveNotificationsUpdated(items)
+                        }
+                        if (::appVaultController.isInitialized) {
+                            appVaultController.updateLiveNotifications(items)
+                        }
                         if (::controlPanelController.isInitialized && controlPanelController.isPanelOpen()) {
                             controlPanelController.refreshNotificationCenter()
                         }
@@ -3422,6 +3476,7 @@ class MainActivity : AppCompatActivity() {
             if (effectiveHomeDepthEnabled) 4f * density else 0.5f * density
         if (::lockScreenController.isInitialized) {
             lockScreenController.setSubjectDepthEnabled(layout.clockSubjectDepthEnabled)
+            lockScreenController.syncGravityParallaxFromSettings()
         }
 
         if (::wallpaperParallaxController.isInitialized) {
@@ -3867,14 +3922,40 @@ class MainActivity : AppCompatActivity() {
         }
         updateDynamicIslandInsets()
 
+        val density = resources.displayMetrics.density
         when {
+            lockOpen && cpOpen -> {
+                binding.edgePanelHandle.visibility = View.GONE
+                val blurApplied = applyLiveBlur(
+                    blurHomeBackdrop = false,
+                    blurFloatingPopup = false,
+                    blurLockBackdrop = true,
+                    isCpSoftMode = true,
+                    cpOnlySoftProgress = 1f
+                )
+                binding.backdropScrim.elevation = 43f * density
+                binding.backdropScrim.setBackgroundColor(
+                    resolveControlPanelScrimColor(isLockOrOverlay = true, renderEffectActive = blurApplied)
+                )
+                binding.backdropScrim.visibility = View.VISIBLE
+                binding.backdropScrim.animate().cancel()
+                binding.backdropScrim.animate().alpha(1f).setDuration(150L).start()
+                ensureGlobalOverlayOrder()
+            }
             lockOpen -> {
                 binding.edgePanelHandle.visibility = View.GONE
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.visibility = View.GONE
-                applyLiveBlur(blurHomeBackdrop = false, blurFloatingPopup = false)
+                binding.backdropScrim.alpha = 0f
+                applyLiveBlur(
+                    blurHomeBackdrop = false,
+                    blurFloatingPopup = false,
+                    blurLockBackdrop = false
+                )
             }
             isDraggingNow -> {
                 binding.backdropScrim.animate().cancel()
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.visibility = View.GONE
                 binding.backdropScrim.alpha = 0f
                 binding.homeWorkspace.animate().cancel()
@@ -3887,8 +3968,29 @@ class MainActivity : AppCompatActivity() {
                 binding.homeTopBar.alpha = 1f
                 applyLiveBlur(blurHomeBackdrop = false, blurFloatingPopup = false)
             }
+            cpOpen && (heavyOverlay || frostedAppLayerOpen) -> {
+                binding.edgePanelHandle.visibility = View.GONE
+                val blurApplied = applyLiveBlur(
+                    blurHomeBackdrop = true,
+                    blurFloatingPopup = floatingOpen,
+                    isCpSoftMode = true,
+                    cpOnlySoftProgress = 1f,
+                    blurDrawerOverlay = isDrawerOpen,
+                    blurVaultOverlay = vaultOpen,
+                    blurRecentsOverlay = recentsOpen
+                )
+                binding.backdropScrim.elevation = 35f * density
+                binding.backdropScrim.setBackgroundColor(
+                    resolveControlPanelScrimColor(isLockOrOverlay = true, renderEffectActive = blurApplied)
+                )
+                binding.backdropScrim.visibility = View.VISIBLE
+                binding.backdropScrim.animate().cancel()
+                binding.backdropScrim.animate().alpha(1f).setDuration(150L).start()
+                ensureGlobalOverlayOrder()
+            }
             heavyOverlay -> {
                 binding.edgePanelHandle.visibility = View.GONE
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.setBackgroundColor(0x99060B18.toInt())
                 binding.backdropScrim.visibility = View.VISIBLE
                 binding.backdropScrim.animate().cancel()
@@ -3917,6 +4019,7 @@ class MainActivity : AppCompatActivity() {
             }
             frostedAppLayerOpen -> {
                 binding.edgePanelHandle.visibility = View.GONE
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.setBackgroundColor(0x16091224)
                 binding.backdropScrim.visibility = View.VISIBLE
                 binding.backdropScrim.animate().cancel()
@@ -3949,7 +4052,16 @@ class MainActivity : AppCompatActivity() {
             }
             cpOpen -> {
                 binding.edgePanelHandle.visibility = View.GONE
-                binding.backdropScrim.setBackgroundColor(0x220A1324)
+                val blurApplied = applyLiveBlur(
+                    blurHomeBackdrop = true,
+                    blurFloatingPopup = floatingOpen,
+                    isCpSoftMode = true,
+                    cpOnlySoftProgress = 1f
+                )
+                binding.backdropScrim.elevation = if (floatingOpen) 35f * density else 16f * density
+                binding.backdropScrim.setBackgroundColor(
+                    resolveControlPanelScrimColor(isLockOrOverlay = floatingOpen, renderEffectActive = blurApplied)
+                )
                 binding.backdropScrim.visibility = View.VISIBLE
                 binding.backdropScrim.animate().cancel()
                 binding.backdropScrim.animate().alpha(1f).setDuration(160L).start()
@@ -3966,16 +4078,13 @@ class MainActivity : AppCompatActivity() {
                 binding.homeTopBar.animate().cancel()
                 binding.homeTopBar.visibility = View.VISIBLE
                 binding.homeTopBar.animate().alpha(1f).setDuration(140L).start()
-
-                applyLiveBlur(
-                    blurHomeBackdrop = true,
-                    blurFloatingPopup = floatingOpen,
-                    isCpSoftMode = true,
-                    cpOnlySoftProgress = 1f
-                )
+                if (floatingOpen) {
+                    ensureGlobalOverlayOrder()
+                }
             }
             quickMenuOpen -> {
                 binding.edgePanelHandle.visibility = View.GONE
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.isClickable = false
                 binding.backdropScrim.isFocusable = false
                 binding.backdropScrim.setBackgroundColor(0x16070D1A)
@@ -4004,6 +4113,7 @@ class MainActivity : AppCompatActivity() {
             floatingOpen -> {
                 binding.edgePanelHandle.visibility =
                     if (currentLayoutConfig.showEdgeHandle) View.VISIBLE else View.GONE
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.isClickable = false
                 binding.backdropScrim.isFocusable = false
                 binding.backdropScrim.setBackgroundColor(0x14040814)
@@ -4026,6 +4136,7 @@ class MainActivity : AppCompatActivity() {
                 applyLiveBlur(blurHomeBackdrop = false, blurFloatingPopup = false)
             }
             else -> {
+                binding.backdropScrim.elevation = 16f * density
                 binding.backdropScrim.isClickable = false
                 binding.backdropScrim.isFocusable = false
                 binding.backdropScrim.animate().cancel()
@@ -4060,32 +4171,24 @@ class MainActivity : AppCompatActivity() {
         val cpOpen = ::controlPanelController.isInitialized && controlPanelController.isPanelOpen()
         if (cpOpen) return
         val clamped = progress.coerceIn(0f, 1f)
+        val density = resources.displayMetrics.density
         if (clamped <= 0.001f) {
-            if (lockOpen) {
-                try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        binding.lockScreenInclude.lockScreenRoot.setRenderEffect(null)
-                    }
-                } catch (_: Throwable) {
-                }
-            }
+            clearLockBackdropBlur()
+            binding.backdropScrim.elevation = 16f * density
             refreshBackdropAndHomeVisibility()
             return
         }
-        val scrimAlpha = (clamped * 120f).roundToInt().coerceIn(0, 120)
-        binding.backdropScrim.setBackgroundColor(ColorUtils.setAlphaComponent(0xFF060B18.toInt(), scrimAlpha))
-        binding.backdropScrim.visibility = View.VISIBLE
-        binding.backdropScrim.alpha = 1f
-        if (lockOpen) {
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val blurR = (clamped * 32f).coerceAtLeast(1f)
-                    binding.lockScreenInclude.lockScreenRoot.setRenderEffect(
-                        RenderEffect.createBlurEffect(blurR, blurR, Shader.TileMode.CLAMP)
-                    )
-                }
-            } catch (_: Throwable) {
-            }
+        val recentsOpen = isRecentsOpen()
+        val vaultOpen = isAppVaultOpen()
+        val floatingOpen = ::floatingPopupController.isInitialized && floatingPopupController.isFloatingOpen()
+        val blurApplied = if (lockOpen) {
+            applyLiveBlur(
+                blurHomeBackdrop = false,
+                blurFloatingPopup = false,
+                blurLockBackdrop = true,
+                isCpSoftMode = true,
+                cpOnlySoftProgress = clamped
+            )
         } else {
             val wsScale = 1f - 0.015f * clamped
             binding.homeWorkspace.animate().cancel()
@@ -4093,10 +4196,53 @@ class MainActivity : AppCompatActivity() {
             binding.homeWorkspace.scaleY = wsScale
             applyLiveBlur(
                 blurHomeBackdrop = true,
-                blurFloatingPopup = false,
+                blurFloatingPopup = floatingOpen,
                 isCpSoftMode = true,
-                cpOnlySoftProgress = clamped
+                cpOnlySoftProgress = clamped,
+                blurDrawerOverlay = isDrawerOpen,
+                blurVaultOverlay = vaultOpen,
+                blurRecentsOverlay = recentsOpen
             )
+        }
+        val maxAlpha = if (blurApplied) CP_PULL_MAX_ALPHA_BLUR else CP_PULL_MAX_ALPHA_FALLBACK
+        val scrimAlpha = (clamped * maxAlpha).roundToInt().coerceIn(0, maxAlpha)
+        binding.backdropScrim.elevation = when {
+            lockOpen -> 43f * density
+            recentsOpen || vaultOpen || isDrawerOpen || floatingOpen -> 35f * density
+            else -> 16f * density
+        }
+        binding.backdropScrim.setBackgroundColor(ColorUtils.setAlphaComponent(0xFF060B18.toInt(), scrimAlpha))
+        binding.backdropScrim.visibility = View.VISIBLE
+        binding.backdropScrim.alpha = 1f
+        if (lockOpen || recentsOpen || vaultOpen || isDrawerOpen || floatingOpen) {
+            binding.backdropScrim.bringToFront()
+            if (::controlPanelController.isInitialized) {
+                binding.controlPanelInclude.controlPanelRoot.elevation =
+                    if (lockOpen) 45f * density else 36f * density
+                binding.controlPanelInclude.controlPanelRoot.bringToFront()
+            }
+        }
+    }
+
+    private fun clearLockBackdropBlur() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                binding.lockScreenInclude.lockScreenRoot.setRenderEffect(null)
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun clearAllBackdropRenderEffects() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        try {
+            binding.homeBackdropBlurLayer.setRenderEffect(null)
+            binding.lockScreenInclude.lockScreenRoot.setRenderEffect(null)
+            binding.floatingPopupInclude.floatingPopupOverlay.setRenderEffect(null)
+            binding.appDrawerContainer.setRenderEffect(null)
+            binding.appVaultInclude.appVaultRoot.setRenderEffect(null)
+            binding.recentsInclude.recentsOverlayRoot.setRenderEffect(null)
+        } catch (_: Throwable) {
         }
     }
 
@@ -4108,9 +4254,11 @@ class MainActivity : AppCompatActivity() {
         isDrawerSoftMode: Boolean = false,
         isQuickMenuSoftMode: Boolean = false,
         blurDrawerOverlay: Boolean = false,
-        blurVaultOverlay: Boolean = false
-    ) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        blurVaultOverlay: Boolean = false,
+        blurLockBackdrop: Boolean = false,
+        blurRecentsOverlay: Boolean = false
+    ): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
         val rawRadius = currentThemeConfig.panelBlurRadius
         val radius = when {
             isQuickMenuSoftMode -> (rawRadius * 0.56f).coerceIn(12f, 18f)
@@ -4121,11 +4269,23 @@ class MainActivity : AppCompatActivity() {
             }
             else -> (rawRadius * 1.15f).coerceIn(28f, 38f)
         }
+        val lockCompositeRadius = if (isCpSoftMode) {
+            (rawRadius.coerceAtLeast(24f) * cpOnlySoftProgress.coerceIn(0.12f, 1f)).coerceIn(2f, 34f)
+        } else {
+            radius
+        }
         val menuOverlayRadius = (rawRadius * 0.45f).coerceIn(10f, 15f)
-        try {
+        return try {
             binding.homeBackdropBlurLayer.setRenderEffect(
                 if (blurHomeBackdrop) {
                     RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
+                } else {
+                    null
+                }
+            )
+            binding.lockScreenInclude.lockScreenRoot.setRenderEffect(
+                if (blurLockBackdrop) {
+                    RenderEffect.createBlurEffect(lockCompositeRadius, lockCompositeRadius, Shader.TileMode.CLAMP)
                 } else {
                     null
                 }
@@ -4139,19 +4299,31 @@ class MainActivity : AppCompatActivity() {
             )
             binding.appDrawerContainer.setRenderEffect(
                 if (blurDrawerOverlay) {
-                    RenderEffect.createBlurEffect(menuOverlayRadius, menuOverlayRadius, Shader.TileMode.CLAMP)
+                    val r = if (isCpSoftMode) lockCompositeRadius else menuOverlayRadius
+                    RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP)
                 } else {
                     null
                 }
             )
             binding.appVaultInclude.appVaultRoot.setRenderEffect(
                 if (blurVaultOverlay) {
-                    RenderEffect.createBlurEffect(menuOverlayRadius, menuOverlayRadius, Shader.TileMode.CLAMP)
+                    val r = if (isCpSoftMode) lockCompositeRadius else menuOverlayRadius
+                    RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP)
                 } else {
                     null
                 }
             )
+            binding.recentsInclude.recentsOverlayRoot.setRenderEffect(
+                if (blurRecentsOverlay) {
+                    RenderEffect.createBlurEffect(lockCompositeRadius, lockCompositeRadius, Shader.TileMode.CLAMP)
+                } else {
+                    null
+                }
+            )
+            true
         } catch (_: Throwable) {
+            clearAllBackdropRenderEffects()
+            false
         }
     }
 

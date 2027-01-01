@@ -1,31 +1,42 @@
 package com.example.ui.vault
 
 import android.content.Context
+import android.graphics.Color
 import android.text.Editable
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.GestureDetector
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.R
+import com.example.data.GlassNotificationListenerService
 import com.example.data.LauncherPreferences
 import com.example.databinding.ItemAppVaultCategoryBinding
 import com.example.databinding.ViewAppVaultBinding
 import com.example.model.AppItem
+import com.example.model.GlassNotificationItem
 import com.example.model.GlassThemeConfig
 import com.example.ui.glass.LiquidGlassIconView
 import com.example.ui.glass.LiquidGlassSurfaceHelper
 import com.example.ui.glass.LiquidGlassTouchHelper
 import com.example.ui.launcher.AppGridAdapter
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 data class AppVaultCategory(
     val id: String,
@@ -47,6 +58,7 @@ class AppVaultController(
     private var allVisibleApps: List<AppItem> = emptyList()
     private var expandedCategory: AppVaultCategory? = null
     private var currentCategories: List<AppVaultCategory> = emptyList()
+    private var liveNotifications: List<GlassNotificationItem> = emptyList()
 
     private val categoryAdapter = CategoryAdapter()
     private val expandedAppsAdapter = AppGridAdapter(
@@ -70,9 +82,15 @@ class AppVaultController(
 
         setupInteractions()
         applyTheme(prefs.glassTheme.value)
+        updateLiveNotifications(GlassNotificationListenerService.notifications.value)
     }
 
     fun isOpen(): Boolean = isOpen
+
+    fun updateLiveNotifications(items: List<GlassNotificationItem>) {
+        liveNotifications = items.take(MAX_VAULT_NOTIFICATIONS)
+        renderLiveNotifications()
+    }
 
     fun updateApps(allApps: List<AppItem>) {
         val hidden = prefs.hiddenPackages.value
@@ -88,6 +106,7 @@ class AppVaultController(
         expandedCategory = null
         binding.appVaultSearchInput.setText("")
         updateApps(allVisibleApps)
+        updateLiveNotifications(GlassNotificationListenerService.notifications.value)
 
         val root = binding.appVaultRoot
         val screenW = (root.parent as? View)?.width?.takeIf { it > 0 }
@@ -156,6 +175,11 @@ class AppVaultController(
         currentTheme = theme
         binding.appVaultRoot.background = LiquidGlassSurfaceHelper.createDrawerFrostDrawable(context, theme)
         binding.appVaultSearchBar.background = LiquidGlassSurfaceHelper.createGlassSearchBarDrawable(context, theme)
+        binding.appVaultLiveNotifContainer.background = LiquidGlassSurfaceHelper.createAppVaultCardDrawable(
+            context = context,
+            config = theme,
+            cornerRadiusDp = 22f
+        )
         binding.btnVaultClose.background = LiquidGlassSurfaceHelper.createCircleToggleDrawable(
             context = context,
             config = theme.copy(panelOpacity = 0.28f),
@@ -181,6 +205,13 @@ class AppVaultController(
         binding.btnVaultCategoryBack.setOnClickListener {
             expandedCategory = null
             refreshContentMode()
+        }
+        binding.btnVaultEnableNotifAccess.setOnClickListener {
+            GlassNotificationListenerService.openNotificationAccessSettings(context)
+        }
+        binding.btnVaultNotifClearAll.setOnClickListener {
+            GlassNotificationListenerService.clearAllLiveNotifications()
+            updateLiveNotifications(GlassNotificationListenerService.notifications.value)
         }
 
         binding.appVaultSearchInput.addTextChangedListener(object : TextWatcher {
@@ -247,6 +278,144 @@ class AppVaultController(
                 binding.appVaultEmptyState.visibility = if (currentCategories.isEmpty()) View.VISIBLE else View.GONE
             }
         }
+        renderLiveNotifications()
+    }
+
+    private fun renderLiveNotifications() {
+        val listView = binding.appVaultNotifList
+        for (i in 0 until listView.childCount) {
+            val child = listView.getChildAt(i) as? ViewGroup
+            if (child != null && child.childCount > 0) {
+                (child.getChildAt(0) as? ImageView)?.setImageDrawable(null)
+            }
+        }
+        listView.removeAllViews()
+
+        val query = binding.appVaultSearchInput.text?.toString()?.trim().orEmpty()
+        if (query.isNotEmpty() || expandedCategory != null) {
+            binding.appVaultLiveNotifContainer.visibility = View.GONE
+            return
+        }
+
+        val hasAccess = try {
+            GlassNotificationListenerService.isNotificationAccessEnabled(context)
+        } catch (_: Throwable) {
+            false
+        }
+        val visibleItems = liveNotifications.take(MAX_VAULT_NOTIFICATIONS)
+        when {
+            visibleItems.isEmpty() && !hasAccess -> {
+                binding.appVaultLiveNotifContainer.visibility = View.VISIBLE
+                binding.appVaultNotifPermissionCard.visibility = View.VISIBLE
+                binding.btnVaultNotifClearAll.visibility = View.GONE
+                listView.visibility = View.GONE
+            }
+            visibleItems.isEmpty() -> {
+                binding.appVaultLiveNotifContainer.visibility = View.GONE
+            }
+            else -> {
+                binding.appVaultLiveNotifContainer.visibility = View.VISIBLE
+                binding.appVaultNotifPermissionCard.visibility = View.GONE
+                val anyDismissible = visibleItems.any { it.isDismissible }
+                binding.btnVaultNotifClearAll.visibility = if (anyDismissible) View.VISIBLE else View.GONE
+                listView.visibility = View.VISIBLE
+
+                val density = context.resources.displayMetrics.density
+                val iconSizePx = (30f * density).roundToInt()
+                val minRowHeightPx = (52f * density).roundToInt()
+                val btnSizePx = (48f * density).roundToInt()
+                val padSmPx = (6f * density).roundToInt()
+
+                visibleItems.forEach { item ->
+                    val row = LinearLayout(context).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply {
+                            topMargin = (2f * density).roundToInt()
+                        }
+                        minimumHeight = minRowHeightPx
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(0, padSmPx, 0, padSmPx)
+                        isClickable = true
+                        isFocusable = true
+                        setOnClickListener {
+                            val opened = GlassNotificationListenerService.openNotificationItem(context, item)
+                            if (opened) {
+                                close()
+                            } else {
+                                Toast.makeText(context, R.string.notif_open_fallback_toast, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+
+                    val iconView = ImageView(context).apply {
+                        layoutParams = LinearLayout.LayoutParams(iconSizePx, iconSizePx).apply {
+                            marginEnd = (10f * density).roundToInt()
+                        }
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        contentDescription = item.appName
+                        val drawable = item.iconDrawable?.constantState?.newDrawable()?.mutate()
+                            ?: item.iconDrawable
+                        if (drawable != null) {
+                            setImageDrawable(drawable)
+                        } else {
+                            setImageResource(R.drawable.ic_info)
+                            setColorFilter(Color.WHITE)
+                        }
+                    }
+                    row.addView(iconView)
+
+                    val textCol = LinearLayout(context).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            0,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            1f
+                        )
+                        orientation = LinearLayout.VERTICAL
+                    }
+                    textCol.addView(TextView(context).apply {
+                        text = item.title
+                        setTextColor(Color.WHITE)
+                        textSize = 13f
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    })
+                    textCol.addView(TextView(context).apply {
+                        text = item.summary
+                        setTextColor(Color.argb(190, 255, 255, 255))
+                        textSize = 11.5f
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    })
+                    row.addView(textCol)
+
+                    if (item.isDismissible) {
+                        val dismissBtn = ImageButton(context).apply {
+                            layoutParams = LinearLayout.LayoutParams(btnSizePx, btnSizePx)
+                            setBackgroundColor(Color.TRANSPARENT)
+                            setImageResource(R.drawable.ic_close)
+                            setColorFilter(Color.argb(200, 255, 255, 255))
+                            scaleType = ImageView.ScaleType.CENTER_INSIDE
+                            val iconPad = (14f * density).roundToInt()
+                            setPadding(iconPad, iconPad, iconPad, iconPad)
+                            contentDescription = context.getString(R.string.vault_notif_dismiss_cd)
+                            setOnClickListener {
+                                GlassNotificationListenerService.dismissLiveNotification(item.key, item.packageName)
+                                updateLiveNotifications(GlassNotificationListenerService.notifications.value)
+                            }
+                        }
+                        row.addView(dismissBtn)
+                    }
+                    listView.addView(row)
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val MAX_VAULT_NOTIFICATIONS = 3
     }
 
     private fun hideKeyboard() {

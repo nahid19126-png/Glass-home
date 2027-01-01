@@ -493,6 +493,38 @@
                         android:layout_width="12dp"
                         android:layout_height="1dp" />
 
+                    <LinearLayout
+                        android:id="@+id/lockWeatherWidgetCard"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.95"
+                        android:background="@drawable/bg_glass_card"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/lockWeatherTempText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:textColor="@color/white"
+                            android:textSize="16sp"
+                            tools:text="-8°C" />
+
+                        <TextView
+                            android:id="@+id/lockWeatherCityText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="#E2F0FF"
+                            android:textSize="11.5sp"
+                            tools:text="Sapporo · Snow" />
+                    </LinearLayout>
+
                     <TextView
                         android:id="@+id/lockGreetingSignature"
                         android:layout_width="0dp"
@@ -717,12 +749,54 @@
                     android:textSize="12sp"
                     android:visibility="gone" />
 
+                <!-- Subtle Bottom Lock Quick Edit Bar (48dp touch target, visual compact pill) -->
+                <LinearLayout
+                    android:id="@+id/btnLockQuickEditBar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center|bottom"
+                    android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/lock_quick_edit_bar_cd"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="88dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="26dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <ImageView
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_edit"
+                            app:tint="#E6FFFFFF" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/lock_quick_edit_bar_label"
+                            android:textColor="#E6FFFFFF"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <View
                     android:id="@+id/lockBottomIndicator"
                     android:layout_width="124dp"
                     android:layout_height="5dp"
                     android:layout_gravity="center|bottom"
-                    android:layout_marginBottom="4dp"
+                    android:layout_marginBottom="2dp"
                     android:background="@drawable/bg_glass_handle" />
             </FrameLayout>
 
@@ -1121,16 +1195,120 @@
                 android:textSize="12.5sp" />
         </LinearLayout>
 
+        <!-- Tone / Preset Strip (Light | Mid | Dark | Auto) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/lock_tone_strip_label"
+            android:textColor="#CCFFFFFF"
+            android:textSize="11.5sp" />
+
+        <LinearLayout
+            android:id="@+id/lockTonePresetRow"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_glass_pill"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tabLockToneLight"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_tone_light"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tabLockToneMid"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_tone_mid"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tabLockToneDark"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_tone_dark"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tabLockToneAuto"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/lock_tone_auto"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <!-- Clock Size / Depth Slider (3-Layer Mode) -->
+        <TextView
+            android:id="@+id/labelLockClockScale"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/lock_clock_size_label"
+            android:textColor="#E6FFFFFF"
+            android:textSize="12sp" />
+
         <com.example.ui.glass.LiquidGlassRulerSlider
             android:id="@+id/sliderLockClockSize"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="2dp"
             app:lgStepSize="0.02"
             app:lgValue="1.0"
             app:lgValueFrom="0.45"
             app:lgValueTo="1.45" />
+
+        <!-- Tall / Edge-to-Edge Vertical Height Stretch Slider -->
+        <TextView
+            android:id="@+id/labelLockClockHeightStretch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/lock_height_stretch_label"
+            android:textColor="#E6FFFFFF"
+            android:textSize="12sp" />
+
+        <com.example.ui.glass.LiquidGlassRulerSlider
+            android:id="@+id/sliderLockClockHeightStretch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            app:lgCounterMultiplier="100"
+            app:lgStepSize="0.02"
+            app:lgValue="1.0"
+            app:lgValueFrom="0.85"
+            app:lgValueTo="1.65" />
 
         <!-- Independent Hour & Minute Sliders (4-Layer Split Mode) -->
         <LinearLayout
@@ -1254,6 +1432,182 @@
                 android:text="@string/lock_style_solid"
                 android:textColor="#CCFFFFFF"
                 android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <!-- Outline & 3D Gravity / Parallax Toggles (Two-Way Synced with Settings) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/lock_outline_toggle_label"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchLockClockOutline"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:contentDescription="@string/lock_outline_toggle_label" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/lock_gravity_parallax_label"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchLockGravityParallax"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:contentDescription="@string/lock_gravity_parallax_label" />
+        </LinearLayout>
+
+        <!-- Bottom Shortcuts & Lock Widget Strip Controls -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:background="#26FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/lockShortcutsEditorSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/lock_shortcuts_section_title"
+                android:textColor="@color/white"
+                android:textSize="13.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLockToggleLeftShortcut"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/lock_shortcuts_toggle_left"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLockToggleRightShortcut"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/lock_shortcuts_toggle_right"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLockSwapShortcuts"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/lock_shortcuts_swap_btn"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/labelLockShortcutSize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/lock_shortcut_size_label"
+                android:textColor="#E6FFFFFF"
+                android:textSize="12sp" />
+
+            <com.example.ui.glass.LiquidGlassRulerSlider
+                android:id="@+id/sliderLockShortcutSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:lgCounterMultiplier="100"
+                app:lgStepSize="0.02"
+                app:lgValue="1.0"
+                app:lgValueFrom="0.82"
+                app:lgValueTo="1.25" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/lock_widget_strip_toggle"
+                    android:textColor="@color/white"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLockSwapWidgetStrip"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:maxLines="1"
+                    android:text="@string/lock_widget_strip_swap_btn"
+                    android:textColor="#93C5FD"
+                    android:textSize="11.5sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchLockWidgetStrip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/lock_widget_strip_toggle" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvLockWidgetVariantLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/lock_widget_variant_battery"
+                android:textColor="#B8FFFFFF"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <!-- Offline Auto 3-Layer Depth Wallpaper Controls (Two-Way Synced with Settings) -->

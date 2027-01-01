@@ -959,6 +959,37 @@
     <string name="recents_cache_cleared_toast">All cached thumbnails deleted</string>
     <string name="recents_back_needs_access_toast">Enable Accessibility for Back over other apps</string>
     <string name="recents_gesture_hint_text">Tap Home • Swipe up Recent • Side swipe Back</string>
+
+    <!-- HyperOS / iOS-Style Depth Lock Screen & Edit Bar -->
+    <string name="lock_tone_strip_label">Tone Preset</string>
+    <string name="lock_tone_light">Light</string>
+    <string name="lock_tone_mid">Mid</string>
+    <string name="lock_tone_dark">Dark</string>
+    <string name="lock_tone_auto">Auto</string>
+    <string name="lock_height_stretch_label">Clock Height</string>
+    <string name="lock_clock_size_label">Clock Scale</string>
+    <string name="lock_outline_toggle_label">Glass Outline</string>
+    <string name="lock_gravity_parallax_label">3D Gravity / Parallax</string>
+    <string name="lock_quick_edit_bar_label">Edit</string>
+    <string name="lock_quick_edit_bar_cd">Open Lock Screen Editor</string>
+    <string name="lock_shortcuts_section_title">Bottom Shortcuts &amp; Lock Cards</string>
+    <string name="lock_shortcuts_swap_btn">Swap L / R</string>
+    <string name="lock_shortcuts_toggle_left">Flashlight</string>
+    <string name="lock_shortcuts_toggle_right">Camera</string>
+    <string name="lock_shortcut_size_label">Shortcut Size</string>
+    <string name="lock_widget_strip_swap_btn">Swap Card</string>
+    <string name="lock_widget_variant_battery">Battery &amp; Hello</string>
+    <string name="lock_widget_variant_weather">Weather &amp; Battery</string>
+    <string name="lock_widget_variant_minimal">Minimal Greeting</string>
+
+    <!-- Live Notification Sync & Access Guards -->
+    <string name="notif_access_needed_title">Notification Access Off</string>
+    <string name="notif_access_needed_body">Tap to enable live notifications across Lock Screen, AOD, and Smart Feed</string>
+    <string name="notif_access_enable_btn">Enable Access</string>
+    <string name="vault_live_notif_title">Live Notifications</string>
+    <string name="vault_notif_dismiss_cd">Dismiss notification</string>
+    <string name="vault_notif_clear_all">Clear All</string>
+    <string name="notif_open_fallback_toast">Could not open notification app</string>
 </resources>
 
 

@@ -31,6 +31,8 @@ class GlassmorphicDepthClockView @JvmOverloads constructor(
     private var clockStyle: LockClockStyle = LockClockStyle.GLASS
     private var tintColor: Int = LockScreenCollectionPreset.AUTO_GLASS_COLOR
     private var depthOpacity: Float = 0.90f
+    private var heightStretch: Float = 1.0f
+    private var outlineEnabled: Boolean = true
 
     private val textBounds = Rect()
     private val typefaceCache = mutableMapOf<LockClockFontPreset, Typeface>()
@@ -85,20 +87,31 @@ class GlassmorphicDepthClockView @JvmOverloads constructor(
         font: LockClockFontPreset,
         style: LockClockStyle,
         color: Int,
-        opacity: Float
+        opacity: Float,
+        heightStretch: Float = this.heightStretch,
+        outlineEnabled: Boolean = this.outlineEnabled
     ) {
         val clampedOpacity = opacity.coerceIn(0.30f, 1.0f)
+        val clampedStretch = (if (heightStretch.isFinite()) heightStretch else 1.0f)
+            .coerceIn(
+                LockScreenCollectionPreset.MIN_CLOCK_HEIGHT_STRETCH,
+                LockScreenCollectionPreset.MAX_CLOCK_HEIGHT_STRETCH
+            )
         val fontChanged = font != fontPreset
         val changed = fontChanged ||
             style != clockStyle ||
             color != tintColor ||
-            clampedOpacity != depthOpacity
+            clampedOpacity != depthOpacity ||
+            clampedStretch != this.heightStretch ||
+            outlineEnabled != this.outlineEnabled
         if (!changed) return
 
         fontPreset = font
         clockStyle = style
         tintColor = color
         depthOpacity = clampedOpacity
+        this.heightStretch = clampedStretch
+        this.outlineEnabled = outlineEnabled
         applyFontToPaints(font)
         shaderDirty = true
         if (fontChanged) {
@@ -107,6 +120,10 @@ class GlassmorphicDepthClockView @JvmOverloads constructor(
         }
         invalidate()
     }
+
+    fun getHeightStretch(): Float = heightStretch
+
+    fun isOutlineEnabled(): Boolean = outlineEnabled
 
     private fun typefaceFor(preset: LockClockFontPreset): Typeface {
         return typefaceCache.getOrPut(preset) {
@@ -266,18 +283,41 @@ class GlassmorphicDepthClockView @JvmOverloads constructor(
             }
         }
 
-        shadowPaint.setShadowLayer(12f * density, 0f, 4f * density, 0x420A1428)
-        canvas.drawText(timeText, cx, baselineY + 2.5f * density, shadowPaint)
-        canvas.drawText(timeText, cx, baselineY, fillPaint)
+        try {
+            // Crisp vector vertical stretch around glyph center (zero bitmap blur/pixelation)
+            val savedCount = canvas.save()
+            if (kotlin.math.abs(heightStretch - 1f) > 0.005f) {
+                val pivotY = (h * 0.50f)
+                // Fit stretched glyphs cleanly inside view height so tops/bottoms never clip
+                val safeVerticalGain = heightStretch.coerceIn(
+                    LockScreenCollectionPreset.MIN_CLOCK_HEIGHT_STRETCH,
+                    LockScreenCollectionPreset.MAX_CLOCK_HEIGHT_STRETCH
+                )
+                val compScaleX = if (safeVerticalGain > 1.05f) {
+                    (1f / (1f + (safeVerticalGain - 1f) * 0.24f)).coerceIn(0.76f, 1f)
+                } else {
+                    1f
+                }
+                canvas.scale(compScaleX, safeVerticalGain, cx, pivotY)
+            }
 
-        innerSheenStrokePaint.strokeWidth = (1.1f * density).coerceAtLeast(1f)
-        canvas.drawText(timeText, cx, baselineY - 0.6f * density, innerSheenStrokePaint)
+            shadowPaint.setShadowLayer(12f * density, 0f, 4f * density, 0x420A1428)
+            canvas.drawText(timeText, cx, baselineY + 2.5f * density, shadowPaint)
+            canvas.drawText(timeText, cx, baselineY, fillPaint)
 
-        rimStrokePaint.strokeWidth = if (clockStyle == LockClockStyle.GLASS) {
-            (2.3f * density).coerceAtLeast(1.8f)
-        } else {
-            (1.1f * density).coerceAtLeast(1f)
+            if (outlineEnabled) {
+                innerSheenStrokePaint.strokeWidth = (1.1f * density).coerceAtLeast(1f)
+                canvas.drawText(timeText, cx, baselineY - 0.6f * density, innerSheenStrokePaint)
+
+                rimStrokePaint.strokeWidth = if (clockStyle == LockClockStyle.GLASS) {
+                    (2.3f * density).coerceAtLeast(1.8f)
+                } else {
+                    (1.1f * density).coerceAtLeast(1f)
+                }
+                canvas.drawText(timeText, cx, baselineY, rimStrokePaint)
+            }
+            canvas.restoreToCount(savedCount)
+        } catch (_: Throwable) {
         }
-        canvas.drawText(timeText, cx, baselineY, rimStrokePaint)
     }
 }
